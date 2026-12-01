@@ -241,8 +241,8 @@ private:
 	std::thread th_;
 	std::atomic<bool> isThreadFinished_;
 
-	float randomFloat_(float minFloat, float maxFloat);
-	int32_t randomInt_(int32_t minInt,int32_t maxInt);
+	float RandomFloat_(float minFloat, float maxFloat);
+	int32_t RandomInt_(int32_t minInt,int32_t maxInt);
 
 	bool const StartFlame_();
 	bool const WindowState_();
@@ -312,8 +312,8 @@ public:
 	/// <param name="kWindowHeight">ウィンドウの高さ (例:720)</param>
 	static void Initialize(const wchar_t* WindowName, int32_t kWindowWidth = 1280, int32_t kWindowHeight = 720) { GetInstance()->Initialize_(WindowName, kWindowWidth, kWindowHeight); }
 
-	static float randomFloat(float minFloat, float maxFloat) { return GetInstance()->randomFloat_(minFloat, maxFloat); }
-	static int32_t randomInt(int32_t minInt, int32_t maxInt) { return GetInstance()->randomInt_(minInt, maxInt); }
+	static float RandomFloat(float minFloat, float maxFloat) { return GetInstance()->RandomFloat_(minFloat, maxFloat); }
+	static int32_t RandomInt(int32_t minInt, int32_t maxInt) { return GetInstance()->RandomInt_(minInt, maxInt); }
 
 	/// <summary>
 	/// フレームの開始

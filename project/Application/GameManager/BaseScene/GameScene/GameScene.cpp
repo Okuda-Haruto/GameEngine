@@ -8,6 +8,8 @@
 #include "RadialBlurData.h"
 #include "TextureManager/TextureManager.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 GameScene::~GameScene() {
 
 	ParticleManager::GetInstance()->Reset();
@@ -51,7 +53,7 @@ void GameScene::Update() {
 	}
 
 	if (fadeTime_ < kMaxFadeTime) {
-		fadeTime_ += 1.0f / 60.0f;
+		fadeTime_ += kFPS;
 	}
 	boxFilterData_.scale = int(30 * (1.0f - (fadeTime_ / kMaxFadeTime))) + 1;
 
@@ -113,7 +115,7 @@ void GameScene::Update() {
 	vignetteData.vignetteIntensity = 16.0f;
 	vignetteData.vignetteCurve = 0.05f;
 	vignetteData.isUseRandom = 1;
-	vignetteData.seed = GameEngine::randomFloat(1.0f,100.0f);
+	vignetteData.seed = GameEngine::RandomFloat(1.0f,100.0f);
 
 	GameEngine::DrawScreen("BoxFilter", vignetteData);
 

@@ -6,6 +6,8 @@
 #include "Easing.h"
 #include "Collision.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 BaseCamera::~BaseCamera() {
 
 }
@@ -120,7 +122,7 @@ void LockOnCamera::Update() {
 
 			//傾けている時間がある程度を過ぎたらターゲットを外す
 			if (pad.RightStick.magnitude >= 1.0f && targetSphere_.lock()) {
-				pushRStickTime_ += 1.0f / 60.0f;
+				pushRStickTime_ += kFPS;
 				if (pushRStickTime_ > kMaxPushRStickTime) {
 					targetSphere_.reset();
 					gameCamera_->ResetTargetedSphere();
@@ -292,14 +294,14 @@ void GameCamera::Update() {
 	);
 
 	if (shakeTime_ > 0.0f) {
-		shakeTime_ -= 1.0f / 60.0f;
+		shakeTime_ -= kFPS;
 		if (shakeTime_ < 0.0f) {
 			shakeTime_ = 0.0f;
 		}
 	}
 
 	if (lerpTime_ > 0.0f) {
-		lerpTime_ -= 1.0f / 60.0f;
+		lerpTime_ -= kFPS;
 		if (lerpTime_ < 0.0f) {
 			lerpTime_ = 0.0f;
 			nowCamera_.reset();
@@ -334,9 +336,9 @@ void GameCamera::Update() {
 	transform_->scale = { 1.0f,1.0f,1.0f };
 
 	if (shakeTime_ > 0.0f) {
-		transform_->translate.x += GameEngine::randomFloat(-shakeTime_, shakeTime_);
-		transform_->translate.y += GameEngine::randomFloat(-shakeTime_, shakeTime_);
-		transform_->translate.z += GameEngine::randomFloat(-shakeTime_, shakeTime_);
+		transform_->translate.x += GameEngine::RandomFloat(-shakeTime_, shakeTime_);
+		transform_->translate.y += GameEngine::RandomFloat(-shakeTime_, shakeTime_);
+		transform_->translate.z += GameEngine::RandomFloat(-shakeTime_, shakeTime_);
 	}
 
 	if (fabsf(transform_->rotate.x) > std::numbers::pi_v<float>) {

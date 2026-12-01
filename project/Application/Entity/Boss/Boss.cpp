@@ -7,6 +7,8 @@
 #include "StageManager/Stage/Stage.h"
 #include "Operation/Operation.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 #pragma region Step
 
 void Step_WaitTime::Activate(BossAction* action) {
@@ -36,7 +38,7 @@ void Step_MoveFixedPositionSpeed::Activate(BossAction* action) {
 	//その距離移動するににかかる時間
 	float lerpTime = Length(diff) / speed_;
 
-	LerpPositionState state;
+	LerpPositionState state{};
 	state.startVector = action->GetBoss()->GetTransform().translate;
 	state.endVector = position_;
 	state.time = lerpTime;
@@ -45,7 +47,7 @@ void Step_MoveFixedPositionSpeed::Activate(BossAction* action) {
 }
 
 void Step_MoveFixedVelocity::Activate(BossAction* action) {
-	VelocityState state;
+	VelocityState state{};
 	state.velocity = velocity_;
 	state.time = time_;
 	action->SetVelocityState(state);
@@ -61,7 +63,7 @@ void Step_MoveFront::Activate(BossAction* action) {
 void Step_MoveToLockOn::Activate(BossAction* action) {
 	Vector3 diff = Normalize(action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate);
 
-	VelocityState state;
+	VelocityState state{};
 	state.velocity = diff * speed_;
 	state.time = time_;
 	action->SetVelocityState(state);
@@ -78,7 +80,7 @@ void Step_LockOnRelease::Activate(BossAction* action) {
 void Step_ShotBulletToFront::Activate(BossAction* action) {
 	Vector3 bulletSpread{};
 	if (spread_ > 0.0f) {
-		bulletSpread = Vector3{ 0,GameEngine::randomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::randomFloat(0.0f,std::numbers::pi_v<float> * 2));
+		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f,std::numbers::pi_v<float> * 2));
 	}
 	action->GetBoss()->ShotBullet(
 		action->GetBoss()->GetTransform().translate,
@@ -90,7 +92,7 @@ void Step_ShotBulletToFront::Activate(BossAction* action) {
 void Step_ShotBulletToTarget::Activate(BossAction* action) {
 	Vector3 bulletSpread{};
 	if (spread_ > 0.0f) {
-		bulletSpread = Vector3{ 0,GameEngine::randomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::randomFloat(0.0f, std::numbers::pi_v<float> *2));
+		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f, std::numbers::pi_v<float> * 2));
 	}
 	Vector3 dir = action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate;
 	dir = Normalize(dir);
@@ -210,7 +212,7 @@ void BossAction::Update() {
 		}
 
 		if (waitTime_ > 0.0f) {
-			waitTime_ -= 1.0f / 60.0f;
+			waitTime_ -= kFPS;
 		}
 
 		if (isWaitStep_ && !boss_->IsAction()) {
@@ -244,7 +246,7 @@ void BossMoveState::Update() {
 	Player* player = stage_->GetPlayer();
 
 	//ボス、プレイヤー間カプセル
-	Capsule capsule;
+	Capsule capsule{};
 	capsule.axis.origin = transform.translate;
 	capsule.axis.diff = player->GetTransform()->translate - transform.translate;
 	capsule.radius = boss_->GetColliders()->GetSphereColliders()[0].colliderSphere.radius;
@@ -330,7 +332,7 @@ void BossPatternExecutionState::Update() {
 				Vector3 velocity = Lerp(lerpPosition->startVector, lerpPosition->endVector, lerpPositionTime_) - transform.translate;
 				boss_->PatternMove(velocity);
 
-				lerpPositionTime_ += 1.0f / 60.0f;
+				lerpPositionTime_ += kFPS;
 				if (lerpPositionTime_ > lerpPosition->time) {
 					action->ResetLerpPosition();
 					lerpPositionTime_ = 0.0f;
@@ -344,7 +346,7 @@ void BossPatternExecutionState::Update() {
 				Vector3 velocity = velocityState->velocity;
 				boss_->PatternMove(velocity);
 
-				velocityStateTime_ += 1.0f / 60.0f;
+				velocityStateTime_ += kFPS;
 				if (velocityStateTime_ > velocityState->time) {
 					action->ResetVelocityState();
 					velocityStateTime_ = 0.0f;
@@ -833,7 +835,7 @@ bool Boss::NextPattern() {
 	} else if (patternNames.size() == 1) {
 		patternName_ = patternNames[0];
 	} else {
-		patternName_ = patternNames[GameEngine::randomInt(0, int(patternNames.size()) - 1)];
+		patternName_ = patternNames[GameEngine::RandomInt(0, int(patternNames.size()) - 1)];
 	}
 
 	patterns_[patternName_]->Initialize(this);

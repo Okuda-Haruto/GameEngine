@@ -116,7 +116,7 @@ void Option::MoveCursor() {
 }
 
 template <typename T>
-void Option::OptionItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard) {
+void Option::OptionItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard)  const {
 
 	if (pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && keyHoldTime_ > 60) ||
 		keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && keyHoldTime_ > 60) ||
@@ -131,7 +131,7 @@ void Option::OptionItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard
 	}
 }
 
-void Option::OptionItemButton(int& optionItem, Pad pad, Keyboard keyboard) {
+void Option::OptionItemButton(int& optionItem, Pad pad, Keyboard keyboard)  const {
 	if (pad.Button[PAD_BUTTON_B].trigger ||
 		keyboard.keys[DIK_X].trigger ||
 		keyboard.keys[DIK_SPACE].trigger) {
@@ -141,7 +141,7 @@ void Option::OptionItemButton(int& optionItem, Pad pad, Keyboard keyboard) {
 }
 
 //カメラを選択する設定項目
-void Option::CameraTypeSlider(GameCamera::CameraType optionItem, Pad pad, Keyboard keyboard) {
+void Option::CameraTypeSlider(GameCamera::CameraType optionItem, Pad pad, Keyboard keyboard)  const {
 
 	if (pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && keyHoldTime_ > 60) ||
 		keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && keyHoldTime_ > 60) ||

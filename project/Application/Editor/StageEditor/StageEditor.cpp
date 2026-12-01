@@ -699,7 +699,7 @@ std::string StageEditor::LoadLastOpenFilePath() {
 	return lastOpenFilePath;
 }
 
-void StageEditor::ImGuiFileTree_ColliderObject(std::string path, std::string name) {
+void StageEditor::ImGuiFileTree_ColliderObject(const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(name.c_str())) {
 		for (const auto& entry : std::filesystem::directory_iterator(path))
@@ -724,7 +724,7 @@ void StageEditor::ImGuiFileTree_ColliderObject(std::string path, std::string nam
 	}
 #endif
 }
-void StageEditor::ImGuiFileTree_BreakObject(std::string path, std::string name) {
+void StageEditor::ImGuiFileTree_BreakObject(const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(name.c_str())) {
 		for (const auto& entry : std::filesystem::directory_iterator(path))
@@ -749,7 +749,7 @@ void StageEditor::ImGuiFileTree_BreakObject(std::string path, std::string name) 
 	}
 #endif
 }
-void StageEditor::ImGuiFileTree_json(std::string path, std::string name) {
+void StageEditor::ImGuiFileTree_json(const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(name.c_str())) {
 		for (const auto& entry : std::filesystem::directory_iterator(path))
@@ -777,7 +777,7 @@ void StageEditor::ImGuiFileTree_json(std::string path, std::string name) {
 #endif
 }
 
-void StageEditor::ImGuiFolderTree(std::string path, std::string name) {
+void StageEditor::ImGuiFolderTree(const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(name.c_str())) {
 

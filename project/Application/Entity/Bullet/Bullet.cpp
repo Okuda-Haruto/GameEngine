@@ -2,6 +2,8 @@
 #include "Operation/Operation.h"
 #include <numbers>
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 std::weak_ptr<Camera> Bullet::camera_;
 std::weak_ptr<DirectionalLight> Bullet::directionalLight_;
 std::weak_ptr<PointLight> Bullet::pointLight_;
@@ -34,7 +36,7 @@ void Bullet::Initialize(SRT transform, float speed, CollisionID id, Bullet::Bull
 void Bullet::Update() {
 
 	if (lifeTime_ < kMaxLifeTime_) {
-		lifeTime_ += 1.0f / 60.0f;
+		lifeTime_ += kFPS;
 		if (lifeTime_ >= kMaxLifeTime_) {
 			isDead_ = true;
 		}

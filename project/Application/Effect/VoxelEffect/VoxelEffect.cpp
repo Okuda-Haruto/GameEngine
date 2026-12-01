@@ -4,6 +4,8 @@
 #include "Collision.h"
 #include "Easing.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 const float VoxelEffect::kMaxCoolTime = 1.0f;
 const float VoxelEffect::kMaxFadeOutTime = 0.5f;
 const float VoxelEffect::kDampingCoefficient = 0.8f;
@@ -30,7 +32,7 @@ void VoxelEffect::Update() {
 
 		//着地していたらクールタイム減少
 		if (state.isLanding) {
-			state.coolTime -= 1.0f / 60.0f;
+			state.coolTime -= kFPS;
 			if (state.coolTime <= 0) {
 				state.coolTime = 0;
 			}
@@ -38,18 +40,18 @@ void VoxelEffect::Update() {
 
 		//クールタイムが0ならフェードアウト
 		if (state.coolTime <= 0.0f) {
-			state.fadeOutTime -= 1.0f / 60.0f;
-			if (state.fadeOutTime <= 0) {
-				state.fadeOutTime = 0;
+			state.fadeOutTime -= kFPS;
+			if (state.fadeOutTime <= 0.0f) {
+				state.fadeOutTime = 0.0f;
 				state.isDead = true;
 				continue;
 			}
 			//Objectに反映
 			objects_->SetColor(state.name, Vector4(1.0f,1.0f,1.0f, state.fadeOutTime / kMaxFadeOutTime));
 		} else if (state.isHit) {
-			state.fadeOutTime -= 1.0f / 60.0f;
-			if (state.fadeOutTime <= 0) {
-				state.fadeOutTime = 0;
+			state.fadeOutTime -= 1.0f / kFPS;
+			if (state.fadeOutTime <= 0.0f) {
+				state.fadeOutTime = 0.0f;
 				state.isDead = true;
 				continue;
 			}

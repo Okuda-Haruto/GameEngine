@@ -4,6 +4,8 @@
 #include "SceneManager/SceneManager.h"
 #include "../GameScene/GameScene.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 ClearScene::~ClearScene() {
 
 }
@@ -66,11 +68,11 @@ void ClearScene::Update() {
 		AudioHolder::GetInstance()->GetAudio(AudioIndex::Battle_BGM).lock()->SoundEndWave();
 	}
 
-	animationTime_ += 1.0f / 60.0f;
+	animationTime_ += kFPS;
 	if (animationTime_ > 60.0f)animationTime_ -= 60.0f;
 
 	if (fadeTime_ < kMaxFadeTime) {
-		fadeTime_ += 1.0f / 60.0f;
+		fadeTime_ += kFPS;
 	}
 
 	if (fade_ == Fade::FadeIn && fadeTime_ >= kMaxFadeTime) {

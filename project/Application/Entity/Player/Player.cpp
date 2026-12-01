@@ -8,6 +8,8 @@
 #include "AudioHolder/AudioHolder.h"
 #include "Input/Input.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 void PlayerNormalState::Initialize(Player* player, std::weak_ptr<Input> input) {
 	player_ = player;
 	input_ = input;
@@ -50,7 +52,7 @@ void PlayerNormalState::Update() {
 
 	//回避間隔
 	if (dodgeCoolTime_ <= kMaxDodgeCoolTime) {
-		dodgeCoolTime_ += 1.0f / 60.0f;
+		dodgeCoolTime_ += kFPS;
 		if (dodgeCoolTime_ > kMaxDodgeCoolTime) {
 			dodgeCoolTime_ = kMaxDodgeCoolTime;
 		}
@@ -70,7 +72,7 @@ void PlayerNormalState::Update() {
 
 	//発射間隔
 	if (shotCooltime_ <= kMaxShotCooltime) {
-		shotCooltime_ += 1.0f / 60.0f;
+		shotCooltime_ += kFPS;
 		if (shotCooltime_ > kMaxShotCooltime) {
 			shotCooltime_ = kMaxShotCooltime;
 		}
@@ -90,7 +92,7 @@ void PlayerNormalState::Update() {
 			player_->Reload();
 			reloadTime_ = 0.0f;
 		} else {
-			reloadTime_ += 1.0f / 60.0f;
+			reloadTime_ += kFPS;
 			if (reloadTime_ > kMaxReloadTime) {
 				reloadTime_ = kMaxReloadTime;
 			}
@@ -100,7 +102,7 @@ void PlayerNormalState::Update() {
 	}
 	
 	if (Length(movementInput) <= 0.0f) {
-		stopTime_ += 1.0f / 60.0f;
+		stopTime_ += kFPS;
 		if (stopTime_ > kMaxStopTime) {
 			stopTime_ = kMaxStopTime;
 		}
@@ -142,7 +144,7 @@ void PlayerDodgeState::Initialize(Player* player, std::weak_ptr<Input> input) {
 
 void PlayerDodgeState::Update() {
 
-	dodgeActiveTime_ += 1.0f / 60.0f;
+	dodgeActiveTime_ += kFPS;
 
 	if (dodgeActiveTime_ >= kMaxDodgeActiveTime) {
 		dodgeActiveTime_ = kMaxDodgeActiveTime;
@@ -161,7 +163,7 @@ void PlayerStunState::Initialize(Player* player, std::weak_ptr<Input> input) {
 }
 
 void PlayerStunState::Update() {
-	stunTime_ += 1.0f / 60.0f;
+	stunTime_ += kFPS;
 
 	if (stunTime_ >= kMaxStunTime) {
 		stunTime_ = kMaxStunTime;
@@ -225,7 +227,7 @@ void Player::Update() {
 	Keyboard keyboard = input_->GetKeyboard();
 
 	if (invincibleTime_ > 0.0f) {
-		invincibleTime_ -= 1.0f / 60.0f;
+		invincibleTime_ -= kFPS;
 		if (invincibleTime_ <= 0.0f) {
 			invincibleTime_ = 0.0f;
 		}
@@ -345,7 +347,7 @@ void Player::Update() {
 
 void Player::Draw() {
 	//particle_2->Draw();
-	if (HP_ > 0.0f) {
+	if (HP_ > 0) {
 		if (invincibleTime_ > 0.0f) {
 			object_->SetColor(Vector4{ 0.3f,0.3f,0.3f,1.0f });
 		} else {

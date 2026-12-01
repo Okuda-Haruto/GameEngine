@@ -3,6 +3,8 @@
 #include "Entity/Player/Player.h"
 #include <numbers>
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 void Hat::Initialize(std::shared_ptr<DirectionalLight> directionalLight, Player* player) {
 	player_ = player;
 
@@ -18,7 +20,7 @@ void Hat::Initialize(std::shared_ptr<DirectionalLight> directionalLight, Player*
 
 void Hat::Update() {
 	if (animationTime_ < kMaxAnimationTime) {
-		animationTime_ += 1.0f / 60.0f;
+		animationTime_ += kFPS;
 		if (animationTime_ > kMaxAnimationTime) {
 			animationTime_ -= kMaxAnimationTime;
 		}

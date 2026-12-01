@@ -3,6 +3,8 @@
 #include "Entity/Player/Player.h"
 #include <numbers>
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 void HUD::Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_ptr<DirectionalLight> directionalLight, Player* player) {
 	player_ = player;
 	input_ = input;
@@ -57,7 +59,7 @@ void HUD::Update() {
 	Pad pad = input_->GetPad();
 
 	if (animationTime_ < kMaxAnimationTime) {
-		animationTime_ += 1.0f / 60.0f;
+		animationTime_ += kFPS;
 		if (animationTime_ > kMaxAnimationTime) {
 			animationTime_ -= kMaxAnimationTime;
 		}

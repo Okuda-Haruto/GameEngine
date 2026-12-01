@@ -6,6 +6,8 @@
 #include "Easing.h"
 #include "PushOut/PushOut.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 Stage::~Stage() {
 	bullets_.clear();
 
@@ -312,14 +314,14 @@ void Stage::Update() {
 
 	ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
 	if (ringMaterial_.color.w > 0.0f) {
-		ringMaterial_.color.w -= 2.0f / 60.0f;
+		ringMaterial_.color.w -= kFPS * 2.0f;
 		if (ringMaterial_.color.w < 0.0f) {
 			ringMaterial_.color.w = 0.0f;
 		}
 	}
 
 	if (cylinderTime_ < kMaxCylinderTime_) {
-		cylinderTime_ += 1.0f / 60.0f;
+		cylinderTime_ += kFPS;
 		if (cylinderTime_ > kMaxCylinderTime_) {
 			cylinderTime_ = kMaxCylinderTime_;
 		}
@@ -684,24 +686,24 @@ void Stage::BoxBreakEffect(Vector3 position) {
 
 	//小さめのエフェクトをランダムな方向に飛ばす
 	for (int x = 0; x < 16; x++) {
-		float size = GameEngine::randomFloat(0.25f, 0.5f);
+		float size = GameEngine::RandomFloat(0.25f, 0.5f);
 
 		transform.scale = { size,size,size };
 		transform.translate = position;
 
 		Vector3 rotate = {
-			GameEngine::randomFloat(-1.0f,1.0f) * std::numbers::pi_v<float>,
-			GameEngine::randomFloat(-1.0f,1.0f) * std::numbers::pi_v<float> / 2,
+			GameEngine::RandomFloat(-1.0f,1.0f) * std::numbers::pi_v<float>,
+			GameEngine::RandomFloat(-1.0f,1.0f) * std::numbers::pi_v<float> / 2,
 			0.0f
 		};
 		Matrix4x4 rotateMatrix = MakeRotateXMatrix(rotate.x) * MakeRotateYMatrix(rotate.y);
-		Vector3 velocity = { 0.0f,0.0f,GameEngine::randomFloat(1.5f, 2.5f) };
+		Vector3 velocity = { 0.0f,0.0f,GameEngine::RandomFloat(1.5f, 2.5f) };
 		AddVoxelEffect(transform, velocity * rotateMatrix);
 	}
 
 	//小さめのエフェクトをボスのいる方向に飛ばす
 	for (int x = 0; x < 2; x++) {
-		float size = GameEngine::randomFloat(0.25f, 0.5f);
+		float size = GameEngine::RandomFloat(0.25f, 0.5f);
 
 		transform.scale = { size,size,size };
 		transform.translate = position;
@@ -710,13 +712,13 @@ void Stage::BoxBreakEffect(Vector3 position) {
 		Vector3 rotate{};
 
 		//  Y軸回り回転(θy)
-		rotate.y = std::atan2(diff.x, diff.z) + GameEngine::randomFloat(-0.01f, 0.01f);
+		rotate.y = std::atan2(diff.x, diff.z) + GameEngine::RandomFloat(-0.01f, 0.01f);
 		float length = Length(Vector3{ diff.x, 0.0f, diff.z });
 		// X軸回り回転(θx)
-		rotate.x = std::atan2(-diff.y, length) + GameEngine::randomFloat(-0.01f, 0.01f);
+		rotate.x = std::atan2(-diff.y, length) + GameEngine::RandomFloat(-0.01f, 0.01f);
 
 		Matrix4x4 rotateMatrix = MakeRotateXMatrix(rotate.x) * MakeRotateYMatrix(rotate.y);
-		Vector3 velocity = { 0.0f,0.0f,GameEngine::randomFloat(2.5f, 3.0f) };
+		Vector3 velocity = { 0.0f,0.0f,GameEngine::RandomFloat(2.5f, 3.0f) };
 		AddVoxelEffect(transform, velocity * rotateMatrix);
 	}
 }
