@@ -139,45 +139,6 @@ void BossEditor::Update() {
 		ImGui::End();
 	}
 #endif
-
-	//DragDropのテスト
-/*#ifdef USE_IMGUI
-		ImGui::Begin("test");
-
-		if (ImGui::Button("Apple"))
-		{
-			// 普通のボタン
-		}
-
-		if (ImGui::BeginDragDropSource())
-		{
-			int id = 123;
-
-			ImGui::SetDragDropPayload("ITEM", &id, sizeof(id));
-
-			ImGui::Text("Apple");
-
-			ImGui::EndDragDropSource();
-		}
-
-		ImGui::Button("Box");
-
-		if (ImGui::BeginDragDropTarget())
-		{
-			if (const ImGuiPayload* payload =
-				ImGui::AcceptDragDropPayload("ITEM"))
-			{
-				int id = *(int*)payload->Data;
-
-				std::wstring msg = std::format(L"ID = {}\n", id);
-				OutputDebugStringW(msg.c_str());
-			}
-
-			ImGui::EndDragDropTarget();
-		}
-
-		ImGui::End();
-#endif*/
 }
 
 void BossEditor::Draw() {
@@ -394,7 +355,7 @@ std::string BossEditor::LoadLastOpenFilePath() {
 	return lastOpenFilePath;
 }
 
-bool BossEditor::ImGuiFileTree_obj(std::string& path, std::string name) {
+bool BossEditor::ImGuiFileTree_obj(std::string& path, const std::string name) {
 #ifdef USE_IMGUI
 	bool isClicked = false;
 
@@ -425,7 +386,7 @@ bool BossEditor::ImGuiFileTree_obj(std::string& path, std::string name) {
 	return isClicked;
 #endif
 }
-bool BossEditor::ImGuiFileTree_json(std::string& filePath, std::string path, std::string name) {
+bool BossEditor::ImGuiFileTree_json(std::string& filePath, const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	bool isClicked = false;
 
@@ -454,7 +415,7 @@ bool BossEditor::ImGuiFileTree_json(std::string& filePath, std::string path, std
 #endif
 }
 
-bool BossEditor::ImGuiFolderTree(std::string& filePath, std::string path, std::string name) {
+bool BossEditor::ImGuiFolderTree(std::string& filePath, const std::string path, const std::string name) {
 #ifdef USE_IMGUI
 	bool isClicked = false;
 	if (ImGui::TreeNode(name.c_str())) {

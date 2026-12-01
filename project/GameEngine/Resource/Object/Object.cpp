@@ -2,6 +2,8 @@
 #include "GameEngine.h"
 #include "LoadObjFile.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 std::shared_ptr<Camera> Object::defaultCamera_;
 
 Object::~Object() {
@@ -60,7 +62,7 @@ void Object::Initialize(std::weak_ptr<Model> model) {
 void Object::Update() {
 	//アニメーションするなら
 	if (isUseAnimation_) {
-		animationTime_ += 1.0f / 60.0f;
+		animationTime_ += kFPS;
 		if (isLoopAnimation_) {
 			AnimationData animationData = model_.lock()->GetAnimationData(animationName_);
 			animationTime_ = std::fmod(animationTime_,animationData.duration);

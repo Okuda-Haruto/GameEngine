@@ -263,10 +263,10 @@ private:
 	/// </summary>
 	/// <param name="path">探索するフォルダパス</param>
 	/// <param name="name">ノードにつける名称</param>
-	void ImGuiFileTree_ColliderObject(std::string path = "resources", std::string name = "resources");
-	void ImGuiFileTree_BreakObject(std::string path = "resources", std::string name = "resources");
-	void ImGuiFileTree_json(std::string path = "resources", std::string name = "resources");
+	void ImGuiFileTree_ColliderObject(const std::string path = "resources", const std::string name = "resources");
+	void ImGuiFileTree_BreakObject(const std::string path = "resources", const std::string name = "resources");
+	void ImGuiFileTree_json(const std::string path = "resources", const std::string name = "resources");
 
-	void ImGuiFolderTree(std::string path = "resources", std::string name = "resources");
+	void ImGuiFolderTree(const std::string path = "resources", const std::string name = "resources");
 
 };

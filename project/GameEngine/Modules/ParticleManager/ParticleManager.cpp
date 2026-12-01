@@ -4,6 +4,8 @@
 #include "GameEngine.h"
 #include "Collision.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 void ParticleManager::Finalize() {
 	particleGroups_.clear();
 }
@@ -97,7 +99,7 @@ void ParticleManager::Update(std::string name) {
 			(*particleIterator).color.z = (*particleIterator).beforeColor.z * (1.0f - (*particleIterator).lifeTime / particleGroups_[name].emitter.lifeTime) + (*particleIterator).afterColor.z * ((*particleIterator).lifeTime / particleGroups_[name].emitter.lifeTime);
 			(*particleIterator).color.w = (*particleIterator).beforeColor.w * (1.0f - (*particleIterator).lifeTime / particleGroups_[name].emitter.lifeTime) + (*particleIterator).afterColor.w * ((*particleIterator).lifeTime / particleGroups_[name].emitter.lifeTime);
 			
-			(*particleIterator).lifeTime += 1.0f / 60.0f;
+			(*particleIterator).lifeTime += kFPS;
 
 			++particleIterator;
 		}
@@ -149,16 +151,16 @@ void ParticleManager::Emit(const std::string name, SRT transform, uint32_t count
 			Particle particle{};
 			particle.lifeTime = 0.0f;
 			particle.transform = transform;
-			particle.transform.translate.x = transform.translate.x + GameEngine::randomFloat(particleGroups_[name].emitter.spawnRange.min.x, particleGroups_[name].emitter.spawnRange.max.x);
-			particle.transform.translate.y = transform.translate.y + GameEngine::randomFloat(particleGroups_[name].emitter.spawnRange.min.y, particleGroups_[name].emitter.spawnRange.max.y);
-			particle.transform.translate.z = transform.translate.z + GameEngine::randomFloat(particleGroups_[name].emitter.spawnRange.min.z, particleGroups_[name].emitter.spawnRange.max.z);
-			particle.transform.rotate.z = transform.rotate.z + GameEngine::randomFloat(0.0f, particleGroups_[name].emitter.rotateRate);
+			particle.transform.translate.x = transform.translate.x + GameEngine::RandomFloat(particleGroups_[name].emitter.spawnRange.min.x, particleGroups_[name].emitter.spawnRange.max.x);
+			particle.transform.translate.y = transform.translate.y + GameEngine::RandomFloat(particleGroups_[name].emitter.spawnRange.min.y, particleGroups_[name].emitter.spawnRange.max.y);
+			particle.transform.translate.z = transform.translate.z + GameEngine::RandomFloat(particleGroups_[name].emitter.spawnRange.min.z, particleGroups_[name].emitter.spawnRange.max.z);
+			particle.transform.rotate.z = transform.rotate.z + GameEngine::RandomFloat(0.0f, particleGroups_[name].emitter.rotateRate);
 			particle.velocity = {};
 			particle.velocity.translate = Normalize(Vector3{
-				particleGroups_[name].emitter.angleBase.x + GameEngine::randomFloat(-particleGroups_[name].emitter.angleRange.x, particleGroups_[name].emitter.angleRange.x),
-				particleGroups_[name].emitter.angleBase.y + GameEngine::randomFloat(-particleGroups_[name].emitter.angleRange.y, particleGroups_[name].emitter.angleRange.y),
-				particleGroups_[name].emitter.angleBase.z + GameEngine::randomFloat(-particleGroups_[name].emitter.angleRange.z, particleGroups_[name].emitter.angleRange.z)
-				}) * (particleGroups_[name].emitter.speedBase + GameEngine::randomFloat(-particleGroups_[name].emitter.speedRange, particleGroups_[name].emitter.speedRange));
+				particleGroups_[name].emitter.angleBase.x + GameEngine::RandomFloat(-particleGroups_[name].emitter.angleRange.x, particleGroups_[name].emitter.angleRange.x),
+				particleGroups_[name].emitter.angleBase.y + GameEngine::RandomFloat(-particleGroups_[name].emitter.angleRange.y, particleGroups_[name].emitter.angleRange.y),
+				particleGroups_[name].emitter.angleBase.z + GameEngine::RandomFloat(-particleGroups_[name].emitter.angleRange.z, particleGroups_[name].emitter.angleRange.z)
+				}) * (particleGroups_[name].emitter.speedBase + GameEngine::RandomFloat(-particleGroups_[name].emitter.speedRange, particleGroups_[name].emitter.speedRange));
 			particle.velocity.rotate.z = particleGroups_[name].emitter.rotateVelocity;
 			particle.beforeColor = particleGroups_[name].emitter.beforeColor;
 			particle.afterColor = particleGroups_[name].emitter.afterColor;

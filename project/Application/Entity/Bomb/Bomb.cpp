@@ -2,6 +2,8 @@
 #include "Operation/Operation.h"
 #include <numbers>
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 std::weak_ptr<Camera> Bomb::camera_;
 std::weak_ptr<DirectionalLight> Bomb::directionalLight_;
 std::weak_ptr<PointLight> Bomb::pointLight_;
@@ -31,7 +33,7 @@ void Bomb::Initialize(SRT transform, float range, float maxLifeTime, CollisionID
 void Bomb::Update() {
 
 	if (lifeTime_ < maxLifeTime_) {
-		lifeTime_ += 1.0f / 60.0f;
+		lifeTime_ += kFPS;
 		if (lifeTime_ >= maxLifeTime_) {
 			isDead_ = true;
 		}

@@ -140,8 +140,8 @@ private:
 	/// </summary>
 	/// <param name="path">探索するフォルダパス</param>
 	/// <param name="name">ノードにつける名称</param>
-	bool ImGuiFileTree_obj(std::string& path, std::string name);
-	bool ImGuiFileTree_json(std::string& filePath, std::string path = "resources", std::string name = "resources");
+	bool ImGuiFileTree_obj(std::string& path, const std::string name);
+	bool ImGuiFileTree_json(std::string& filePath, const std::string path = "resources", const std::string name = "resources");
 
-	bool ImGuiFolderTree(std::string& folderPath, std::string path = "resources", std::string name = "resources");
+	bool ImGuiFolderTree(std::string& folderPath, const std::string path = "resources", const std::string name = "resources");
 };

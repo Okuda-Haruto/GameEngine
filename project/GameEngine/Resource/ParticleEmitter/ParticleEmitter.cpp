@@ -1,5 +1,7 @@
 #include "ParticleEmitter.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 ParticleEmitter::ParticleEmitter(std::string name) {
 	name_ = name;
 }
@@ -19,7 +21,7 @@ void ParticleEmitter::Update() {
 			particleGroups[name_].emitter.frequencyTime -= particleGroups[name_].emitter.frequency;
 		}
 
-		particleGroups[name_].emitter.frequencyTime += 1.0f / 60.0f;
+		particleGroups[name_].emitter.frequencyTime += kFPS;
 	}
 
 	ParticleManager::GetInstance()->SetEmitter(name_, particleGroups[name_].emitter);

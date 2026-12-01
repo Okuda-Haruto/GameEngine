@@ -4,6 +4,8 @@
 #include "SceneManager/SceneManager.h"
 #include "../GameScene/GameScene.h"
 
+constexpr float kFPS = 1.0f / 60.0f;
+
 GameOverScene::~GameOverScene() {
 
 }
@@ -34,9 +36,6 @@ void GameOverScene::Initialize(std::shared_ptr<Input> input) {
 	player_->Initialize(ModelManager::GetInstance()->GetModel("resources/Character/Boss", "Boss.obj"));
 	player_->SetDirectionalLight(directionalLight_);
 	player_->SetCamera(camera_);
-	//player_->SetAnimationName("Idle");
-	//player_->SetIsLoopAnimation(true);
-	//player_->SetIsUseAnimation(true);
 	SRT PlayerTransform{};
 	PlayerTransform.scale = { 1,1,1 };
 	PlayerTransform.rotate = { 0,std::numbers::pi_v<float>,0 };
@@ -69,11 +68,11 @@ void GameOverScene::Update() {
 		AudioHolder::GetInstance()->GetAudio(AudioIndex::Battle_BGM).lock()->SoundEndWave();
 	}
 
-	animationTime_ += 1.0f / 60.0f;
+	animationTime_ += kFPS;
 	if (animationTime_ > 60.0f)animationTime_ -= 60.0f;
 
 	if (fadeTime_ < kMaxFadeTime) {
-		fadeTime_ += 1.0f / 60.0f;
+		fadeTime_ += kFPS;
 	}
 
 	if (fade_ == Fade::FadeIn && fadeTime_ >= kMaxFadeTime) {

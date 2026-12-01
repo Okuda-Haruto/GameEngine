@@ -277,18 +277,15 @@ void GameEngine::LoadShader() {
 }
 
 
-float GameEngine::randomFloat_(float minFloat, float maxFloat) {
+float GameEngine::RandomFloat_(float minFloat, float maxFloat) {
 	assert(minFloat <= maxFloat);
 	std::uniform_real_distribution<float> distribution(minFloat, maxFloat);
 	return distribution(randomEngine_);
 }
-int32_t GameEngine::randomInt_(int32_t minInt, int32_t maxInt) {
+int32_t GameEngine::RandomInt_(int32_t minInt, int32_t maxInt) {
 	assert(minInt <= maxInt);
-	float minFloat = float(minInt);
-	float maxFloat = float(maxInt);
-	std::uniform_real_distribution<float> distribution(minFloat, maxFloat);
-	float randomNum = distribution(randomEngine_);
-	return int32_t(randomNum);
+	std::uniform_int_distribution<int32_t> distribution(minInt, maxInt);
+	return distribution(randomEngine_);
 }
 
 [[nodiscard]]

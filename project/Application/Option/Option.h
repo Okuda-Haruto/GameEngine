@@ -65,9 +65,9 @@ public:
 private:
 	//左右移動で移動する設定項目
 	template <typename T>
-	void OptionItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard);
+	void OptionItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard) const;
 	//ボタンで移動する設定項目
-	void OptionItemButton(int& optionItem, Pad pad, Keyboard keyboard);
+	void OptionItemButton(int& optionItem, Pad pad, Keyboard keyboard) const;
 	//カメラを選択する設定項目
-	void CameraTypeSlider(GameCamera::CameraType optionItem, Pad pad, Keyboard keyboard);
+	void CameraTypeSlider(GameCamera::CameraType optionItem, Pad pad, Keyboard keyboard) const;
 };

@@ -20,7 +20,7 @@ private:
 	std::shared_ptr<Input> input_;
 
 	// 3Dモデル
-	std::array<bool, 7>isObjectDraw_{ TRUE ,TRUE ,TRUE ,TRUE ,TRUE ,TRUE ,TRUE };
+	std::array<bool, 7>isObjectDraw_{ true ,true ,true ,true ,true ,true ,true };
 	std::array<std::unique_ptr<Object>, 7> object_;
 
 	std::vector<std::unique_ptr<Object>> gltfs_;
