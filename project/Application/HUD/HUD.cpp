@@ -28,10 +28,13 @@ void HUD::Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_
 	hat_->Initialize(ModelHolder::GetInstance()->GetModel(ModelIndex::Hat));
 	hat_->SetCamera(hudCamera);
 	hat_->SetDirectionalLight(directionalLight);
-	hatTransform_.scale = { 0.75f,0.75f,0.75f };
-	hatTransform_.rotate.x = std::numbers::pi_v<float> / 180 * -25;
-	hatTransform_.translate = { -7.5f,3.5f,10.0f };
-	hat_->SetTransform(hatTransform_);
+	for (int i = 0; i < 5; i++) {
+		hatTransform_[i].scale = {0.75f,0.75f,0.75f};
+		hatTransform_[i].rotate.x = std::numbers::pi_v<float> / 180 * -25;
+		hatTransform_[i].translate = kBaseHatTranslate + Vector3{i * hatTransform_[i].scale.x * 2, 0.0f, 0.0f};
+		hatVelocity_[i] = {};
+	}
+	hat_->SetTransform(hatTransform_[0]);
 	animationTime_ = 0.0f;
 
 	sprite_[0] = std::make_unique<Sprite>();
@@ -77,9 +80,26 @@ void HUD::Update() {
 	}
 	tutorialSprite_->Update();
 
-	hatTransform_.rotate.z = std::numbers::pi_v<float> / 180 * (-15 + 15 * cosf(std::numbers::pi_v<float> * 2 * (animationTime_ / kMaxAnimationTime)));
-	hat_->SetTransform(hatTransform_);
-
+	int32_t hp = player_->GetHP();
+	for (int i = 0; i < 5; ++i) {
+		if (hp > i) {
+			hatTransform_[i].rotate.z = std::numbers::pi_v<float> / 180 * (-15 + 15 * cosf(std::numbers::pi_v<float> *2 * (animationTime_ / kMaxAnimationTime)));
+			hatTransform_[i].translate = kBaseHatTranslate;
+			hatTransform_[i].translate.x += i * hatTransform_[i].scale.x * 2;
+			hatVelocity_[i] = {};
+		} else {
+			if (hatTransform_[i].translate.y > -10) {
+				if (Length(hatVelocity_[i]) <= 0.0f) {
+					hatVelocity_[i] = { -0.2f,0.2f,0.0f };
+				} else {
+					hatVelocity_[i].y -= 0.02f;
+				}
+				hatTransform_[i].translate += hatVelocity_[i];
+				hatTransform_[i].rotate.z += std::numbers::pi_v<float> / 180 * 20;
+			}
+		}
+		hat_->SetTransform(hatTransform_[i]);
+	}
 	SRT cylinderTransform = cylinderTransform_;
 	if (player_->GetShotCoolTimeRate() >= 1.0f) {
 		cylinderTransform.rotate = Vector3{ 0,0,std::numbers::pi_v<float> / 3 * player_->GetRemainingRounds() };
@@ -125,16 +145,6 @@ void HUD::Update() {
 	ImGui::DragFloat3("translate", &cylinderTransform_.translate.x, 0.1f);
 	ImGui::End();
 
-	ImGui::Begin("ハット(原点)");
-	ImGui::DragFloat3("scale", &hatTransform_.scale.x, 0.1f);
-	static Vector3 hatRotate = hatTransform_.rotate * std::numbers::pi_v<float>;
-	ImGui::DragFloat3("rotate", &hatRotate.x, 1.0f, -180.0f, 180.0f);
-	ImGui::DragFloat3("translate", &hatTransform_.translate.x, 0.1f);
-	ImGui::End();
-
-	hatTransform_.rotate.z = hatRotate.z + std::numbers::pi_v<float> / 180 * (-15 + 15 * cosf(std::numbers::pi_v<float> *2 * (animationTime_ / kMaxAnimationTime)));
-	hat_->SetTransform(hatTransform_);
-
 #endif 
 }
 
@@ -153,10 +163,8 @@ void HUD::Draw() {
 	cylinder_->Draw3D();
 
 	//体力(ハット)
-	for (int32_t i = 0; i < player_->GetHP(); i++) {
-		SRT transform = hatTransform_;
-		transform.translate.x += i * hatTransform_.scale.x * 2;
-		hat_->SetTransform(transform);
+	for (int32_t i = 0; i < 5; ++i) {
+		hat_->SetTransform(hatTransform_[i]);
 		hat_->Draw3D();
 	}
 
