@@ -49,9 +49,8 @@ void Item::Draw() {
 
 void Item::IsCollision(uint8_t targetId) {
 
-	if (!(targetId & 0b0010) &&	//敵側ではない
-		(targetId & 0b1000 ||	//衝突するもの
-			targetId & CollisionID_Player_Attack)) {	//プレイヤー攻撃
+	//プレイヤー本体だけが取得可能
+	if (targetId == CollisionID_Player_Body) {
 
 		isDead_ = true;
 		player_->AddHP(1);

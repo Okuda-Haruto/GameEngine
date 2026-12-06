@@ -25,17 +25,19 @@ private:
 	int tutorialNum_;
 	bool isTutorial_;
 
+	//HUD用カメラ
+	std::unique_ptr<Camera> camera_;
+
 	std::shared_ptr<Input> input_;
 
 	Player* player_;
 public:
 
-	void Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_ptr<DirectionalLight> directionalLight, Player* player);
+	void Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_ptr<Camera> hudCamera, std::shared_ptr<DirectionalLight> directionalLight, Player* player);
 
 	void Update();
 
 	void Draw();
-	void DrawSprite();
 
 	void EndTutorial() { isTutorial_ = false; }
 };

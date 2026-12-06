@@ -18,6 +18,9 @@ protected:
 	//コライダー
 	std::unique_ptr<Colliders> colliders_;
 
+	//無敵時間
+	float invincibleTime_;
+
 public:
 	//初期化
 	void Initialize(float radius, CollisionID id);
@@ -30,6 +33,6 @@ public:
 
 	virtual void IsCollisionGround(OBB obb) override {}
 
-	const Colliders* GetColliders() {	return colliders_.get();}
+	const Colliders* GetColliders() { return colliders_.get();}
 };
 

@@ -29,6 +29,10 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	BreakObject::SetGameCamera(gameCamera_);
 	Item::SetCamera(gameCamera_->GetCamera());
 
+	//HUD用カメラ
+	hudCamera_ = std::make_shared<Camera>();
+	hudCamera_->Initialize(GameEngine::GetDirectXCommon());
+
 	//ロックオン照準
 	target_ = std::make_unique<Target>();
 	target_->Initialize(gameCamera_);
@@ -114,6 +118,10 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	emitter_3.frequencyTime = 0.0f;
 	emitter_3.spawnRange.min = { 0.0f,0.0f,0.0f };
 	emitter_3.spawnRange.max = { 0.0f,0.0f,0.0f };
+	emitter_3.angleBase = { 0.0f,0.0f,0.0f };
+	emitter_3.angleRange = { 1.0f,1.0f,1.0f };	//方向範囲
+	emitter_3.speedBase = 0.5f;	//基礎速度
+	emitter_3.speedRange = 0.2f;	//速度範囲
 	emitter_3.beforeColor = { 1.0f,1.0f,0.6f,1.0f };
 	emitter_3.afterColor = { 0.6f,0.2f,0.2f,0.0f };
 	emitter_3.rotateVelocity = 0.0f;
@@ -148,6 +156,32 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	emitterTransform_4.rotate = { 0.0f,0.0f,0.0f };
 	emitterTransform_4.translate = { 0.0f,0.0f,0.0f };
 	particle_4_->SetTransform(emitterTransform_4);
+
+	//パーティクル
+	ParticleManager::GetInstance()->CreateParticleGroup("Particle_BossDamage", "resources/Particle/particle.png");
+	particle_5_ = std::make_unique<ParticleEmitter>("Particle_BossDamage");
+
+	Emitter emitter_5;
+	emitter_5.count = 16;
+	emitter_5.lifeTime = 0.5f;
+	emitter_5.frequency = 0.0f;
+	emitter_5.frequencyTime = 0.0f;
+	emitter_5.spawnRange.min = { 0.0f,0.0f,0.0f };
+	emitter_5.spawnRange.max = { 0.0f,0.0f,0.0f };
+	emitter_5.angleBase = { 0.0f,0.0f,0.0f };
+	emitter_5.angleRange = { 1.0f,1.0f,1.0f };	//方向範囲
+	emitter_5.speedBase = 0.5f;	//基礎速度
+	emitter_5.speedRange = 0.2f;	//速度範囲
+	emitter_5.beforeColor = { 1.0f,1.0f,0.6f,1.0f };
+	emitter_5.afterColor = { 0.6f,0.2f,0.2f,0.0f };
+	emitter_5.rotateVelocity = 0.0f;
+	emitter_5.rotateRate = std::numbers::pi_v<float>;
+	particle_5_->SetEmitter(emitter_5);
+	SRT emitterTransform_5{};
+	emitterTransform_5.scale = { 2.0f,0.1f,0.1f };
+	emitterTransform_5.rotate = { 0.0f,0.0f,0.0f };
+	emitterTransform_5.translate = { 0.0f,0.0f,0.0f };
+	particle_5_->SetTransform(emitterTransform_5);
 
 	//背景
 	backGround_ = std::make_unique<BackGround>();
@@ -189,7 +223,7 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 
 	//情報表示
 	hud_ = std::make_unique<HUD>();
-	hud_->Initialize(true, input, directionalLight_, player_.get());
+	hud_->Initialize(true, input, hudCamera_, directionalLight_, player_.get());
 
 	ring_ = std::make_unique<PrimitiveRing>();
 	ring_->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/Particle/gradationLine.png"), gameCamera_->GetCamera(), GameEngine::GetDirectXCommon());
@@ -201,6 +235,9 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	cylinder_ = std::make_unique<PrimitiveCylinder>();
 	cylinder_->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"), gameCamera_->GetCamera(), GameEngine::GetDirectXCommon());
 	cylinderTime_ = kMaxCylinderTime_;
+
+	option_ = std::make_unique<Option>();
+	option_->Initialize(input);
 
 	isTutorial_ = isTutorial;
 	tutorialNum_ = 0;
@@ -226,6 +263,10 @@ void Stage::Update() {
 			!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
 			gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
 		}
+	}
+
+	if (!option_->IsEnd()) {
+		option_->Update();
 	}
 
 	gameCamera_->Update();
@@ -305,12 +346,15 @@ void Stage::Update() {
 	particle_2_->Update();
 	particle_3_->Update();
 	particle_4_->Update();
+	particle_5_->Update();
 
 	SRT transform;
 	transform = particle_3_->GetTransform();
 	transform.translate = player_->GetTransform()->translate;
 	transform.scale = { 1.0f,5.0f,5.0f };
 	particle_3_->SetTransform(transform);
+
+	particle_5_->SetTransform(boss_->GetTransform());
 
 	ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
 	if (ringMaterial_.color.w > 0.0f) {
@@ -417,15 +461,18 @@ void Stage::Draw() {
 	particle_2_->Draw();
 	particle_3_->Draw();
 	particle_4_->Draw();
+	particle_5_->Draw();
 
-	hud_->Draw();
+	if (!option_->IsEnd()) {
+		option_->Draw();
+	}
 }
 
-void Stage::DrawSprite() {
+void Stage::DrawHUD() {
 
 	target_->Draw();
 
-	hud_->DrawSprite();
+	hud_->Draw();
 
 }
 
@@ -475,11 +522,20 @@ void Stage::Collision() {
 				for (int a = 0; a < sphereColliderA.size(); a++) {
 					for (int b = 0; b < sphereColliderB.size(); b++) {
 
-						//同一のグループの属するなら抜ける
+						//同一のグループに属するなら抜ける
 						if (sphereColliderA[a].sourceId & 0b01 && sphereColliderB[b].targetId & 0b01 ||
 							sphereColliderA[a].sourceId & 0b10 && sphereColliderB[b].targetId & 0b10 ||
 							sphereColliderA[a].sourceId & 0b00 && sphereColliderB[b].targetId & 0b00) {
 							continue;
+						}
+
+						//対立するグループに属する
+						if (sphereColliderA[a].sourceId & 0b01 && sphereColliderB[b].targetId & 0b10 ||
+							sphereColliderA[a].sourceId & 0b10 && sphereColliderB[b].targetId & 0b01) {
+							//どちらかが無敵時間なら抜ける
+							if ((*iteratorA)->GetIsIncibleTime() || (*iteratorB)->GetIsIncibleTime()) {
+								continue;
+							}
 						}
 
 						if (IsCollision(sphereColliderA[a].colliderSphere, sphereColliderB[b].colliderSphere)) {
@@ -598,9 +654,9 @@ Vector3 Stage::MoveWithCollision(SphereCollider& collider, Vector3 velocity) {
 	return velocity;
 }
 
-void Stage::AddBullet(SRT transform, float speed, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event){
+void Stage::AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event){
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
-	newBullet->Initialize(transform, 2.0f, id, Bullet::BulletMove::NormalBullet, model, move(event));
+	newBullet->Initialize(transform, speed, HP, id, Bullet::BulletMove::NormalBullet, model, move(event));
 	bullets_.push_back(move(newBullet));
 
 	Matrix4x4 rotateMatrix = MakeRotateYMatrix(transform.rotate.y);

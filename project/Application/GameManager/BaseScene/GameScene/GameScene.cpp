@@ -97,7 +97,7 @@ void GameScene::Update() {
 
 	GameEngine::DrawScreen("Outline", ColorChange::COLORMODE_SEPIATONE, stage_->GetGameCamera().lock()->GetSepiaTone());
 
-	stage_->DrawSprite();
+	stage_->DrawHUD();
 
 	GameEngine::RenderPostDraw();
 

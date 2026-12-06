@@ -19,6 +19,10 @@ private:
 
 	//速度
 	float speed_;
+	//体力
+	int32_t HP_;
+	//衝突Id
+	CollisionID collisionId_;
 	//死亡時行動
 	std::unique_ptr<BaseEvent> deadEvent_;
 
@@ -28,7 +32,7 @@ private:
 	bool isDead_ = false;
 public:
 	//初期化
-	void Initialize(SRT transform, float speed, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
+	void Initialize(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 	//更新処理
 	void Update();
 	//描画処理

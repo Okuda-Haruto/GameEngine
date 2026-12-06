@@ -8,9 +8,11 @@ std::weak_ptr<Camera> Bullet::camera_;
 std::weak_ptr<DirectionalLight> Bullet::directionalLight_;
 std::weak_ptr<PointLight> Bullet::pointLight_;
 
-void Bullet::Initialize(SRT transform, float speed, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+void Bullet::Initialize(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 	transform_ = transform;
 	speed_ = speed;
+	HP_ = HP;
+	collisionId_ = id;
 	bulletMove_ = bulletMove;
 	deadEvent_ = move(event);
 
@@ -30,7 +32,7 @@ void Bullet::Initialize(SRT transform, float speed, CollisionID id, Bullet::Bull
 	lifeTime_ = 0.0f;
 	isDead_ = false;
 
-	BaseEntity::Initialize(1.0f, id);
+	BaseEntity::Initialize(1.0f, collisionId_);
 }
 
 void Bullet::Update() {
@@ -75,7 +77,20 @@ void Bullet::Draw() {
 
 void Bullet::IsCollision(uint8_t targetId) {
 
-	isDead_ = true;
+	//IDがプレイヤーと敵の場合
+	if (collisionId_ & 0b01 && targetId & 0b10 ||
+		collisionId_ & 0b10 && targetId & 0b01) {
+		HP_--;
+	//衝突する対象かつ同じグループに属さない場合
+	} else if(targetId & 0b1000 &&
+		!(collisionId_ & 0b01 && targetId & 0b01 ||
+		collisionId_ & 0b01 && targetId & 0b01)){
+		HP_ = 0;
+	}
+
+	if (HP_ <= 0) {
+		isDead_ = true;
+	}
 
 	if (isDead_ && deadEvent_) {
 		deadEvent_->Play(transform_);
