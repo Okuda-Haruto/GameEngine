@@ -431,7 +431,7 @@ void Player::Shot() {
 	//ジャスト射撃成功
 	if (justShotTime_ < kMaxJustShotTime) {
 		stage_->AddBullet(transform_, 3.0f, 3, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
-		gameCamera_->SetShakeTime(0.2f);
+		gameCamera_->SetShakeTime(0.3f);
 		//次の射撃までを早める
 		shotCooltime_ = kMaxShotCooltime / 2;
 	//通常射撃
