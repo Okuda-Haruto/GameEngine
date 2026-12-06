@@ -22,19 +22,11 @@ class PlayerNormalState : public BasePlayerState {
 private:
 	//移動デッドゾーン
 	const float deadZone = 0.7f;
-	//最大リロード時間
-	const float kMaxReloadTime = 1.0f;
-	//最大発射間隔
-	const float kMaxShotCooltime = 0.5f;
 	//最大回避間隔
 	const float kMaxDodgeCoolTime = 0.2f;
 	//最大停止時間
 	const float kMaxStopTime = 1.2f;
 
-	//リロード時間
-	float reloadTime_;
-	//発射間隔
-	float shotCooltime_;
 	//回避間隔
 	float dodgeCoolTime_;
 	//停止時間
@@ -114,9 +106,23 @@ private:
 	const int32_t kMaxRemainingRounds = 6;
 	int32_t remainingRounds_;
 
+	//最大リロード時間
+	const float kMaxReloadTime = 1.0f;
+	//リロード時間
+	float reloadTime_;
+
+	//最大発射間隔
+	const float kMaxShotCooltime = 0.5f;
+	//発射間隔
+	float shotCooltime_;
+
+	//最大ジャスト射撃時間
+	const float kMaxJustShotTime = 0.1f;
+	//ジャスト射撃時間
+	float justShotTime_;
+
 	//無敵時間
 	const float kMaxInvincibleTime_ = 0.5f;
-	float invincibleTime_ = 0.0f;
 
 	Stage* stage_ = nullptr;
 	std::shared_ptr<GameCamera> gameCamera_ = nullptr;
@@ -148,6 +154,8 @@ public:
 	void Dodge(PlayerDodgeState::DODGE_ANGLE angle, float easingRate);
 	//発射
 	void Shot();
+	//長押し発射
+	void HoldShot();
 	//リロード
 	void Reload();
 	//スタン
@@ -185,6 +193,13 @@ public:
 	int32_t GetRemainingRounds() const { return remainingRounds_; }
 	//残弾数が満タンか
 	bool IsRemainingRoundsFull() const { return remainingRounds_ == kMaxRemainingRounds; }
+
+	//リロード時間
+	float GetReloadTimeRate() { return reloadTime_ / kMaxReloadTime; }
+	void ResetReloadTime() { reloadTime_ = 0; }
+
+	//発射間隔
+	float GetShotCoolTimeRate() { return shotCooltime_ / kMaxShotCooltime; }
 
 	//無敵時間割合
 	float GetInvincibleTimeRate() const { return invincibleTime_ / kMaxInvincibleTime_; }

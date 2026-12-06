@@ -79,6 +79,9 @@
     <ClCompile Include="Application\BackGround\Tumbleweed\Tumbleweed.cpp" />
     <ClCompile Include="Application\Effect\VoxelEffect\VoxelEffect.cpp" />
     <ClCompile Include="Application\Entity\Bomb\Bomb.cpp" />
+    <ClCompile Include="Application\Entity\Boss\BossAction\BossAction.cpp" />
+    <ClCompile Include="Application\Entity\Boss\BossPattern\BossPattern.cpp" />
+    <ClCompile Include="Application\Entity\Boss\BossStep\BossStep.cpp" />
     <ClCompile Include="Application\Entity\Bullet\Bullet.cpp" />
     <ClCompile Include="Application\Event\Event.cpp" />
     <ClCompile Include="Application\Entity\ShockWave\ShockWave.cpp" />
@@ -288,6 +291,9 @@
     <ClInclude Include="Application\BackGround\Tumbleweed\Tumbleweed.h" />
     <ClInclude Include="Application\Effect\VoxelEffect\VoxelEffect.h" />
     <ClInclude Include="Application\Entity\Bomb\Bomb.h" />
+    <ClInclude Include="Application\Entity\Boss\BossAction\BossAction.h" />
+    <ClInclude Include="Application\Entity\Boss\BossPattern\BossPattern.h" />
+    <ClInclude Include="Application\Entity\Boss\BossStep\BossStep.h" />
     <ClInclude Include="Application\Entity\Bullet\Bullet.h" />
     <ClInclude Include="Application\Event\Event.h" />
     <ClInclude Include="Application\Entity\ShockWave\ShockWave.h" />

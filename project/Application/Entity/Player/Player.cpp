@@ -13,8 +13,6 @@ constexpr float kFPS = 1.0f / 60.0f;
 void PlayerNormalState::Initialize(Player* player, std::weak_ptr<Input> input) {
 	player_ = player;
 	input_ = input;
-	reloadTime_ = 0;
-	shotCooltime_ = 0;
 	stopTime_ = 0;
 }
 
@@ -70,35 +68,28 @@ void PlayerNormalState::Update() {
 		player_->SetIsTargeted(false);
 	}
 
-	//発射間隔
-	if (shotCooltime_ <= kMaxShotCooltime) {
-		shotCooltime_ += kFPS;
-		if (shotCooltime_ > kMaxShotCooltime) {
-			shotCooltime_ = kMaxShotCooltime;
-		}
-	}
-
 	//攻撃
-	if (keyboard.keys[DIK_Z].hold || keyboard.keys[DIK_X].hold || pad.Button[PAD_BUTTON_RT].hold) {
-		if (shotCooltime_ >= kMaxShotCooltime) {
-			player_->Shot();
-			shotCooltime_ = 0.0f;
+	if ((keyboard.keys[DIK_Z].hold || keyboard.keys[DIK_X].hold || pad.Button[PAD_BUTTON_RT].hold) && player_->GetRemainingRounds() > 0) {
+		if (player_->GetShotCoolTimeRate() >= 1.0f) {
+			//トリガーの場合
+			if ((keyboard.keys[DIK_Z].trigger && !keyboard.keys[DIK_X].hold && !pad.Button[PAD_BUTTON_RT].hold) ||
+				(!keyboard.keys[DIK_Z].hold && keyboard.keys[DIK_X].trigger && !pad.Button[PAD_BUTTON_RT].hold) ||
+				(!keyboard.keys[DIK_Z].hold && !keyboard.keys[DIK_X].hold && pad.Button[PAD_BUTTON_RT].trigger)) {
+
+				player_->Shot();
+			} else {
+				player_->HoldShot();
+			}
 		}
 	}
 
 	//動いていない場合
-	if (shotCooltime_ != 0.0f && dodgeCoolTime_ != 0.0f) {
-		if (reloadTime_ >= kMaxReloadTime * Easing::Lerp<float>(1.0f, 0.1f, stopTime_ / kMaxStopTime) && !player_->IsRemainingRoundsFull()) {
+	if (player_->GetShotCoolTimeRate() >= 1.0f && dodgeCoolTime_ != 0.0f) {
+		if (player_->GetReloadTimeRate() * Easing::Lerp<float>(1.0f, 10.0f, stopTime_ / kMaxStopTime) >= 1.0f && !player_->IsRemainingRoundsFull()) {
 			player_->Reload();
-			reloadTime_ = 0.0f;
-		} else {
-			reloadTime_ += kFPS;
-			if (reloadTime_ > kMaxReloadTime) {
-				reloadTime_ = kMaxReloadTime;
-			}
 		}
 	} else {
-		reloadTime_ = 0.0f;
+		player_->ResetReloadTime();
 	}
 	
 	if (Length(movementInput) <= 0.0f) {
@@ -212,7 +203,7 @@ void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, st
 
 	HP_ = kMaxHP;
 	remainingRounds_ = kMaxRemainingRounds;
-	invincibleTime_ = 0.0f;
+	justShotTime_ = kMaxJustShotTime;
 
 	isTargeted_ = false;
 
@@ -226,17 +217,36 @@ void Player::Update() {
 	Pad pad = input_->GetPad(0);
 	Keyboard keyboard = input_->GetKeyboard();
 
-	if (invincibleTime_ > 0.0f) {
-		invincibleTime_ -= kFPS;
-		if (invincibleTime_ <= 0.0f) {
-			invincibleTime_ = 0.0f;
-		}
-	}
-
 	//入力で変動する値の初期化
 	movementInput_ = {};
 	acceleration_ = {};
 	dodgeVelocity_ = {};
+
+	//リロード時間
+	if (reloadTime_ < kMaxReloadTime) {
+		reloadTime_ += kFPS;
+		if (reloadTime_ >= kMaxReloadTime) {
+			reloadTime_ = kMaxReloadTime;
+		}
+	}
+	
+	//ジャスト射撃時間
+	if (justShotTime_ < kMaxJustShotTime) {
+		justShotTime_ += kFPS;
+		if (justShotTime_ >= kMaxJustShotTime) {
+			justShotTime_ = kMaxJustShotTime;
+		}
+	}
+
+	//発射間隔
+	if (shotCooltime_ < kMaxShotCooltime) {
+		shotCooltime_ += kFPS;
+		if (shotCooltime_ >= kMaxShotCooltime) {
+			shotCooltime_ = kMaxShotCooltime;
+			//発射可能になった瞬間にジャスト射撃時間を入れる
+			justShotTime_ = 0.0f;
+		}
+	}
 
 	//行動ステート
 	state_->Update();
@@ -359,16 +369,14 @@ void Player::Draw() {
 
 void Player::IsCollision(uint8_t targetId) {
 	if (targetId & CollisionID_Enemy_Attack) {	//敵攻撃
-		if (invincibleTime_ <= 0.0f) {
-			HP_--;
-			gameCamera_->SetShakeTime(0.3f);
-			invincibleTime_ = kMaxInvincibleTime_;
+		HP_--;
+		gameCamera_->SetShakeTime(0.3f);
+		invincibleTime_ = kMaxInvincibleTime_;
 			
-			damageParticle_->Emit(transform_);
+		damageParticle_->Emit(transform_);
 
-			AudioHolder::GetInstance()->GetAudio(AudioIndex::Player_Damage_SE).lock()->SoundPlayWave();
-		}
-	} else if(targetId & CollisionID_Anything_Body){
+		AudioHolder::GetInstance()->GetAudio(AudioIndex::Player_Damage_SE).lock()->SoundPlayWave();
+	} else if (targetId & CollisionID_Anything_Body) {
 		if (dynamic_cast<PlayerDodgeState*>(state_.get())) {
 			Stun();
 		}
@@ -420,14 +428,34 @@ void Player::Dodge(PlayerDodgeState::DODGE_ANGLE angle, float easingRate) {
 }
 
 void Player::Shot() {
-	stage_->AddBullet(transform_, 2.0f, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+	//ジャスト射撃成功
+	if (justShotTime_ < kMaxJustShotTime) {
+		stage_->AddBullet(transform_, 3.0f, 3, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+		gameCamera_->SetShakeTime(0.2f);
+		//次の射撃までを早める
+		shotCooltime_ = kMaxShotCooltime / 2;
+	//通常射撃
+	} else {
+		stage_->AddBullet(transform_, 2.0f, 1, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+		gameCamera_->SetShakeTime(0.1f);
+		shotCooltime_ = 0.0f;
+	}
 	--remainingRounds_;
-	gameCamera_->SetShakeTime(0.1f);
 	velocity_ = {};
 }
 
+void Player::HoldShot() {
+	stage_->AddBullet(transform_, 2.0f, 1, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+	gameCamera_->SetShakeTime(0.1f);
+	--remainingRounds_;
+	shotCooltime_ = 0.0f;
+	velocity_ = {};
+}
+
+
 void Player::Reload() {
 	remainingRounds_ = kMaxRemainingRounds;
+	reloadTime_ = 0.0f;
 	AudioHolder::GetInstance()->GetAudio(AudioIndex::Reload_SE).lock()->SoundPlayWave();
 }
 
@@ -449,6 +477,7 @@ void Player::ImGuiState() {
 	ImGui::DragFloat3("rotate", &transform_.rotate.x, 0.1f);
 	ImGui::DragFloat3("velocity", &velocity_.x);
 	ImGui::InputInt("remainingRounds", &remainingRounds_);
+	ImGui::DragFloat("justShotTime", &justShotTime_);
 	ImGui::End();
 }
 #endif

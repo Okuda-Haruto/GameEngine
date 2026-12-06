@@ -21,15 +21,16 @@
 #include "ParticleEmitter/ParticleEmitter.h"
 #include "PrimitiveManager/PrimitiveRing.h"
 
-enum TutorialSteps {
-	Steap_Attack
-};
+#include "Option/Option.h"
 
 //ステージ
 class Stage {
 protected:
 	//メインカメラ
 	std::shared_ptr<GameCamera> gameCamera_;
+	
+	//HUD用カメラ
+	std::shared_ptr<Camera> hudCamera_;
 	std::shared_ptr<DebugCamera> debugCamera_;
 
 	//ロックオン照準
@@ -63,6 +64,8 @@ protected:
 	//入力
 	std::shared_ptr<Input> input_;
 
+	//オプション画面
+	std::unique_ptr<Option> option_;
 
 	//光源	いつかは外部で管理したい
 	std::shared_ptr<DirectionalLight> directionalLight_;
@@ -74,6 +77,7 @@ protected:
 	std::unique_ptr<ParticleEmitter> particle_2_;
 	std::unique_ptr<ParticleEmitter> particle_3_;
 	std::unique_ptr<ParticleEmitter> particle_4_;
+	std::unique_ptr<ParticleEmitter> particle_5_;
 
 	std::unique_ptr<PrimitiveRing> ring_;
 	SRT ringTransform_;
@@ -116,8 +120,8 @@ public:
 	/// </summary>
 	void Draw();
 
-	//Spriteのみ
-	void DrawSprite();
+	//HUD描画
+	void DrawHUD();
 
 	//衝突
 	void Collision();
@@ -128,7 +132,7 @@ public:
 	Vector3 MoveWithCollision(SphereCollider& collider, Vector3 velocity);
 
 	//後でクォータニオンにしたい
-	void AddBullet(SRT transform, float speed, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
+	void AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
 	void AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
 	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder);
 	void AddItem(SRT transform);

@@ -19,6 +19,9 @@ private:
 	//接触した判定を伝えるclass
 	Collider* collider_;
 
+	//無敵時間の最中か
+	bool isIncibleTime_;
+
 public:
 	//初期化
 	void Initialize(Collider* collider);
@@ -45,4 +48,8 @@ public:
 	//OBB接触判定
 	std::vector<OBBCollider> GetOBBColliders() const { return obbColliders_; }
 	void SetOBBColliders(int32_t index, OBBCollider obbCollider) { obbColliders_[index] = obbCollider; }
+
+	//無敵時間の最中か
+	void SetIsIncibleTime(bool isIncibleTime) { isIncibleTime_ = isIncibleTime; }
+	bool GetIsIncibleTime() const { return isIncibleTime_; }
 };

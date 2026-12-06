@@ -340,6 +340,15 @@
     <ClCompile Include="Application\Option\Option.cpp">
       <Filter>Application\Option</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Entity\Boss\BossStep\BossStep.cpp">
+      <Filter>Application\Entity\Boss\BossStep</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Entity\Boss\BossAction\BossAction.cpp">
+      <Filter>Application\Entity\Boss\BossAction</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Entity\Boss\BossPattern\BossPattern.cpp">
+      <Filter>Application\Entity\Boss\BossPattern</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\BackGround\Ground\Ground.h">
@@ -777,6 +786,15 @@
     <ClInclude Include="Application\Option\Option.h">
       <Filter>Application\Option</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Entity\Boss\BossStep\BossStep.h">
+      <Filter>Application\Entity\Boss\BossStep</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Entity\Boss\BossAction\BossAction.h">
+      <Filter>Application\Entity\Boss\BossAction</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Entity\Boss\BossPattern\BossPattern.h">
+      <Filter>Application\Entity\Boss\BossPattern</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -1096,6 +1114,15 @@
     </Filter>
     <Filter Include="Application\Option">
       <UniqueIdentifier>{4a92d26d-c0dd-444b-8ed0-cb57af174af0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Boss\BossStep">
+      <UniqueIdentifier>{75fe020e-d785-4fb0-8d9d-04b85eed126e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Boss\BossAction">
+      <UniqueIdentifier>{0697c6ac-b019-4ceb-b1b2-bd3a562f96af}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Boss\BossPattern">
+      <UniqueIdentifier>{9bae0ced-5e07-4afb-ab1c-3d95f7d120d3}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
