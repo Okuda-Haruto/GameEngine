@@ -7,9 +7,11 @@ enum class AudioIndex {
 	Shot_SE,
 	Reload_SE,
 	Player_Damage_SE,
+	Player_Heal_SE,
 	Boss_Damage_SE,
 	Dodge_SE,
 	Fence_Collision_SE,
+	Box_Break_SE,
 };
 
 //使用する音源を保持

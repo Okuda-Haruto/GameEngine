@@ -183,6 +183,32 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	emitterTransform_5.translate = { 0.0f,0.0f,0.0f };
 	particle_5_->SetTransform(emitterTransform_5);
 
+	//パーティクル
+	ParticleManager::GetInstance()->CreateParticleGroup("Particle_PlayerHeal", "resources/Particle/particle.png");
+	particle_6_ = std::make_unique<ParticleEmitter>("Particle_PlayerHeal");
+
+	Emitter emitter_6;
+	emitter_6.count = 16;
+	emitter_6.lifeTime = 0.25f;
+	emitter_6.frequency = 0.0f;
+	emitter_6.frequencyTime = 0.0f;
+	emitter_6.spawnRange.min = { -1.0f,-0.1f,-1.0f };
+	emitter_6.spawnRange.max = { 1.0f,0.1f,1.0f };
+	emitter_6.angleBase = { 0.0f,1.0f,0.0f };
+	emitter_6.angleRange = { 0.0f,0.0f,0.0f };	//方向範囲
+	emitter_6.speedBase = 0.4f;	//基礎速度
+	emitter_6.speedRange = 0.1f;	//速度範囲
+	emitter_6.beforeColor = { 0.4f,1.0f,0.4f,1.0f };
+	emitter_6.afterColor = { 0.4f,1.0f,0.4f,0.0f };
+	emitter_6.rotateVelocity = 0.0f;
+	emitter_6.rotateRate = std::numbers::pi_v<float>;
+	particle_6_->SetEmitter(emitter_6);
+	SRT emitterTransform_6{};
+	emitterTransform_6.scale = { 2.0f,0.1f,0.1f };
+	emitterTransform_6.rotate = { 0.0f,0.0f,0.0f };
+	emitterTransform_6.translate = { 0.0f,0.0f,0.0f };
+	particle_6_->SetTransform(emitterTransform_6);
+
 	//背景
 	backGround_ = std::make_unique<BackGround>();
 	backGround_->Initialize("resources/CSV/BackGround.csv",gameCamera_,directionalLight_,pointLight_);
@@ -265,7 +291,16 @@ void Stage::Update() {
 		}
 	}
 
-	if (!option_->IsEnd()) {
+	if (option_->IsEnd()) {
+		if (keyboard.keys[DIK_ESCAPE].trigger ||
+			(pad.isConnected && pad.Button[PAD_BUTTON_START].trigger)) {
+			//タイトルに戻る
+			nextScene_ = "Title";
+			isEnd_ = true;
+
+			option_->Open();
+		}
+	} else {
 		option_->Update();
 	}
 
@@ -285,11 +320,6 @@ void Stage::Update() {
 		if (player_->IsDead()) {
 			isClear_ = false;
 			nextScene_ = "GameOver";
-			isEnd_ = true;
-		}
-		if (keyboard.keys[DIK_ESCAPE].trigger) {
-
-			nextScene_ = "Title";
 			isEnd_ = true;
 		}
 
@@ -347,14 +377,7 @@ void Stage::Update() {
 	particle_3_->Update();
 	particle_4_->Update();
 	particle_5_->Update();
-
-	SRT transform;
-	transform = particle_3_->GetTransform();
-	transform.translate = player_->GetTransform()->translate;
-	transform.scale = { 1.0f,5.0f,5.0f };
-	particle_3_->SetTransform(transform);
-
-	particle_5_->SetTransform(boss_->GetTransform());
+	particle_6_->Update();
 
 	ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
 	if (ringMaterial_.color.w > 0.0f) {
@@ -462,10 +485,7 @@ void Stage::Draw() {
 	particle_3_->Draw();
 	particle_4_->Draw();
 	particle_5_->Draw();
-
-	if (!option_->IsEnd()) {
-		option_->Draw();
-	}
+	particle_6_->Draw();
 }
 
 void Stage::DrawHUD() {
@@ -473,6 +493,10 @@ void Stage::DrawHUD() {
 	target_->Draw();
 
 	hud_->Draw();
+
+	if (!option_->IsEnd()) {
+		option_->Draw();
+	}
 
 }
 
@@ -777,4 +801,6 @@ void Stage::BoxBreakEffect(Vector3 position) {
 		Vector3 velocity = { 0.0f,0.0f,GameEngine::RandomFloat(2.5f, 3.0f) };
 		AddVoxelEffect(transform, velocity * rotateMatrix);
 	}
+
+	AudioHolder::GetInstance()->GetAudio(AudioIndex::Box_Break_SE).lock()->SoundPlayWave();
 }

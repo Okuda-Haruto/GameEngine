@@ -78,6 +78,7 @@ protected:
 	std::unique_ptr<ParticleEmitter> particle_3_;
 	std::unique_ptr<ParticleEmitter> particle_4_;
 	std::unique_ptr<ParticleEmitter> particle_5_;
+	std::unique_ptr<ParticleEmitter> particle_6_;
 
 	std::unique_ptr<PrimitiveRing> ring_;
 	SRT ringTransform_;
@@ -149,6 +150,7 @@ public:
 	const std::weak_ptr<GameCamera> GetGameCamera() { return gameCamera_; }
 	const std::weak_ptr<DirectionalLight> GetDirectionalLight() { return directionalLight_; }
 	const std::weak_ptr<PointLight> GetPointLight() { return pointLight_; }
+	const std::weak_ptr<Camera> GetHUDCamera() { return hudCamera_; }
 	Player* const GetPlayer() { return player_.get(); }
 	Boss* const GetBoss() { return boss_.get(); }
 	bool IsClear() const { return isClear_; }

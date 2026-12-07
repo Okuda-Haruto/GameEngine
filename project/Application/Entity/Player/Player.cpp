@@ -188,6 +188,7 @@ void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, st
 	//パーティクル
 	damageParticle_ = std::make_unique<ParticleEmitter>("Particle_PlayerDamage");
 	moveParticle_ = std::make_unique<ParticleEmitter>("Particle_Move");
+	healParticle_ = std::make_unique<ParticleEmitter>("Particle_PlayerHeal");
 
 	//モデルの生成
 	object_ = std::make_unique<Object>();
@@ -463,6 +464,16 @@ void Player::Stun() {
 	velocity_ = {};
 	SetNextState(std::make_unique<PlayerStunState>());
 	AudioHolder::GetInstance()->GetAudio(AudioIndex::Fence_Collision_SE).lock()->SoundPlayWave();
+}
+
+void Player::AddHP(int32_t hp) {
+	HP_ += hp; 
+	if (HP_ > kMaxHP) {
+		HP_ = kMaxHP;
+	}
+
+	healParticle_->Emit(transform_);
+	AudioHolder::GetInstance()->GetAudio(AudioIndex::Player_Heal_SE).lock()->SoundPlayWave();
 }
 
 void Player::SetNextState(std::unique_ptr<BasePlayerState> state) {

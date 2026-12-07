@@ -90,12 +90,21 @@ void GameScene::Update() {
 
 	GameEngine::DrawOutline("render", stage_->GetGameCamera().lock()->GetCamera().lock());
 
+	stage_->DrawHUD();
+
+	GameEngine::RenderPostDraw();
+
+	//アウトライン
+	GameEngine::RenderPreDraw("HUDOutline");
+
+	GameEngine::DrawOutline("Outline", stage_->GetHUDCamera().lock());
+
 	GameEngine::RenderPostDraw();
 
 	//セピアトーン
 	GameEngine::RenderPreDraw("ColorChange");
 
-	GameEngine::DrawScreen("Outline", ColorChange::COLORMODE_SEPIATONE, stage_->GetGameCamera().lock()->GetSepiaTone());
+	GameEngine::DrawScreen("HUDOutline", ColorChange::COLORMODE_SEPIATONE, stage_->GetGameCamera().lock()->GetSepiaTone());
 
 	stage_->DrawHUD();
 

@@ -56,7 +56,7 @@ private:
 	OptionItem selectedOptionItem_;
 
 	//最大メニューイーズイン時間
-	const float kMaxMenuEaseTime = 1.0f;
+	const float kMaxMenuEaseTime = 0.25f;
 	//メニューイーズイン時間
 	float menuEaseTime_;
 
