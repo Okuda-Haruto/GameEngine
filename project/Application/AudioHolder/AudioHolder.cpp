@@ -34,6 +34,11 @@ void AudioHolder::Initialize() {
 	filePath.isLoop_ = false;
 	filePath.volume_ = 0.4f;
 	filePaths_.push_back(filePath);
+	//プレイヤー回復SE
+	filePath.directoryPath_ = "resources/Audio/SE/Heal_SE.mp3";
+	filePath.isLoop_ = false;
+	filePath.volume_ = 0.4f;
+	filePaths_.push_back(filePath);
 	//ボスダメ―ジSE
 	filePath.directoryPath_ = "resources/Audio/SE/Boss_Damage_SE.mp3";
 	filePath.isLoop_ = false;
@@ -48,6 +53,11 @@ void AudioHolder::Initialize() {
 	filePath.directoryPath_ = "resources/Audio/SE/Fence_Collision_SE.mp3";
 	filePath.isLoop_ = false;
 	filePath.volume_ = 0.6f;
+	filePaths_.push_back(filePath);
+	//箱破壊SE
+	filePath.directoryPath_ = "resources/Audio/SE/Box_Break_SE.mp3";
+	filePath.isLoop_ = false;
+	filePath.volume_ = 0.4f;
 	filePaths_.push_back(filePath);
 
 	for (FilePath filePath : filePaths_) {

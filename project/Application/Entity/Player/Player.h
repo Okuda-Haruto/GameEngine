@@ -98,6 +98,7 @@ private:
 
 	std::unique_ptr<ParticleEmitter> moveParticle_ = nullptr;
 	std::unique_ptr<ParticleEmitter> damageParticle_ = nullptr;
+	std::unique_ptr<ParticleEmitter> healParticle_ = nullptr;
 
 	const int32_t kMaxHP = 5;
 	int32_t HP_;
@@ -185,7 +186,7 @@ public:
 	//HP
 	int32_t GetHP() const { return HP_; }
 	//回復
-	void AddHP(int32_t hp) { HP_ += hp; if (HP_ > kMaxHP) HP_ = kMaxHP; }
+	void AddHP(int32_t hp);
 	//死亡判定
 	bool IsDead() const { return HP_ <= 0; }
 

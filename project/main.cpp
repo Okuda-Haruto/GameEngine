@@ -13,6 +13,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 
 	TextureManager::GetInstance()->MakeRenderTexture("render");
 	TextureManager::GetInstance()->MakeRenderTexture("Outline");
+	TextureManager::GetInstance()->MakeRenderTexture("HUDOutline");
 	TextureManager::GetInstance()->MakeRenderTexture("ColorChange");
 	TextureManager::GetInstance()->MakeRenderTexture("BoxFilter");
 	TextureManager::GetInstance()->MakeRenderTexture("Vignette");

@@ -24,7 +24,7 @@ void Item::Initialize(SRT transform, Player* player) {
 	lifeTime_ = 0.0f;
 	isDead_ = false;
 
-	BaseEntity::Initialize(transform.scale.x, CollisionID_Item_Attack);
+	BaseEntity::Initialize(transform.scale.x / 2, CollisionID_Item_Attack);
 }
 
 void Item::Update() {
