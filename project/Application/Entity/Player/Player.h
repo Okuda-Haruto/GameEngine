@@ -31,6 +31,8 @@ private:
 	float dodgeCoolTime_;
 	//停止時間
 	float stopTime_;
+
+	bool isCameraChange_;
 public:
 	void Initialize(Player* player, std::weak_ptr<Input> input) override;
 	void Update() override;

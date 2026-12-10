@@ -396,4 +396,6 @@ public:
 	static float GetDeltaTime() { return GetInstance()->dxCommon_->GetDeltaTime(); }
 	//60fpsを基準とした場合の経過時間の割合
 	static float GetDeltaTimeRate() { return GetInstance()->dxCommon_->GetDeltaTime() / (1.0f / 60.0f); }
+
+	static void EndGame(){ PostQuitMessage(0); }
 };

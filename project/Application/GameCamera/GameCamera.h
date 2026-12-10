@@ -29,7 +29,7 @@ public:
 class LockOnCamera : public BaseCamera {
 private:
 	//プレイヤーから前後方向にどれだけ離れるか
-	const float kCameraOffsetZ = -10.0f;
+	const float kCameraOffsetZ = 10.0f;
 	//肩越しカメラの左右位置
 	const float kMaxCameraOffsetX = 2.0f;
 	float cameraOffsetX_ = 3.0f;

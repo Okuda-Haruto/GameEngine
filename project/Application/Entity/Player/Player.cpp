@@ -14,6 +14,7 @@ void PlayerNormalState::Initialize(Player* player, std::weak_ptr<Input> input) {
 	player_ = player;
 	input_ = input;
 	stopTime_ = 0;
+	isCameraChange_ = false;
 }
 
 void PlayerNormalState::Update() {
@@ -62,11 +63,45 @@ void PlayerNormalState::Update() {
 		}
 	}
 
-	if (keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold || pad.Button[PAD_BUTTON_LT].hold) {
-		player_->SetIsTargeted(true);
-	} else {
-		player_->SetIsTargeted(false);
-	}
+		if (Option::GetInstance()->GetOptionContents().isChangeCameraButtonHold) {
+			if ((keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold) ||
+				(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+				if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+					player_->SetIsTargeted(true);
+				} else {
+					player_->SetIsTargeted(false);
+				}
+			}
+			if ((keyboard.keys[DIK_LSHIFT].idle && keyboard.keys[DIK_RSHIFT].idle) &&
+				!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+				if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+					player_->SetIsTargeted(false);
+				} else {
+					player_->SetIsTargeted(true);
+				}
+			}
+		} else {
+			if ((keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) ||
+				(pad.isConnected && pad.Button[PAD_BUTTON_LT].trigger)) {
+				if (isCameraChange_) {
+					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+						player_->SetIsTargeted(true);
+						isCameraChange_ = 1 - isCameraChange_;
+					} else {
+						player_->SetIsTargeted(false);
+						isCameraChange_ = 1 - isCameraChange_;
+					}
+				} else {
+					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+						player_->SetIsTargeted(false);
+						isCameraChange_ = 1 - isCameraChange_;
+					} else {
+						player_->SetIsTargeted(true);
+						isCameraChange_ = 1 - isCameraChange_;
+					}
+				}
+			}
+		}
 
 	//攻撃
 	if ((keyboard.keys[DIK_Z].hold || keyboard.keys[DIK_X].hold || pad.Button[PAD_BUTTON_RT].hold) && player_->GetRemainingRounds() > 0) {

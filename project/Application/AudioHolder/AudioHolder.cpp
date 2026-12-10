@@ -57,7 +57,7 @@ void AudioHolder::Initialize() {
 	//箱破壊SE
 	filePath.directoryPath_ = "resources/Audio/SE/Box_Break_SE.mp3";
 	filePath.isLoop_ = false;
-	filePath.volume_ = 0.4f;
+	filePath.volume_ = 0.8f;
 	filePaths_.push_back(filePath);
 
 	for (FilePath filePath : filePaths_) {

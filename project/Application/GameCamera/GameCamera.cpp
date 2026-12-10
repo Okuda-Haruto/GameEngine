@@ -5,6 +5,7 @@
 #include <numbers>
 #include "Easing.h"
 #include "Collision.h"
+#include "Option/Option.h"
 
 constexpr float kFPS = 1.0f / 60.0f;
 
@@ -54,9 +55,9 @@ void LockOnCamera::Update() {
 
 	//カメラを左右どちらに寄せるか
 	if (offsetDirection_) {
-		cameraOffsetX_ = Easing::Lerp(cameraOffsetX_, kMaxCameraOffsetX, 0.2f);
+		cameraOffsetX_ = Easing::Lerp(cameraOffsetX_, Option::GetInstance()->GetOptionContents().lockOnCameraSideOffset, 0.2f);
 	}else{
-		cameraOffsetX_ = Easing::Lerp(cameraOffsetX_, -kMaxCameraOffsetX, 0.2f);
+		cameraOffsetX_ = Easing::Lerp(cameraOffsetX_, -Option::GetInstance()->GetOptionContents().lockOnCameraSideOffset, 0.2f);
 	}
 
 	//プレイヤーが存在している場合
@@ -118,7 +119,7 @@ void LockOnCamera::Update() {
 			transform_.rotate = cameraAngle_;
 
 			Matrix4x4 rotateMatrix = MakeRotateXMatrix(transform_.rotate.x) * MakeRotateYMatrix(transform_.rotate.y);
-			transform_.translate = gameCamera_->GetObserverTransform()->translate + rotateMatrix * Vector3{ cameraOffsetX_,kCameraOffsetY,kCameraOffsetZ };
+			transform_.translate = gameCamera_->GetObserverTransform()->translate + rotateMatrix * Vector3{ cameraOffsetX_,Option::GetInstance()->GetOptionContents().lockOnCameraBaseOffsetY, -Option::GetInstance()->GetOptionContents().lockOnCameraBaseOffsetZ};
 
 			//傾けている時間がある程度を過ぎたらターゲットを外す
 			if (pad.RightStick.magnitude >= 1.0f && targetSphere_.lock()) {
@@ -135,7 +136,7 @@ void LockOnCamera::Update() {
 			//存在していないなら角度はそのまま
 			transform_.rotate = cameraAngle_;
 			Matrix4x4 rotateMatrix = MakeRotateXMatrix(transform_.rotate.x) * MakeRotateYMatrix(transform_.rotate.y);
-			transform_.translate = gameCamera_->GetObserverTransform()->translate + rotateMatrix * Vector3{ cameraOffsetX_,kCameraOffsetY,kCameraOffsetZ };
+			transform_.translate = gameCamera_->GetObserverTransform()->translate + rotateMatrix * Vector3{ cameraOffsetX_,Option::GetInstance()->GetOptionContents().lockOnCameraBaseOffsetY,-Option::GetInstance()->GetOptionContents().lockOnCameraBaseOffsetZ };
 
 			//視線にロックオン対象が接触しているか
 			std::vector<std::weak_ptr<Sphere>> targetSpheres = gameCamera_->GetTargetSpheres();
