@@ -5,7 +5,7 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-
+#include "Option/Option.h"
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 	//ゲームエンジン
@@ -26,6 +26,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 	std::unique_ptr<GameManager> gameManager = std::make_unique<GameManager>();
 
 	gameManager->Initialize();
+
+	Option::GetInstance()->Initialize("resources/Option/Option.json");
 
 #ifdef DEBUG
 	//SceneManager::GetInstance()->ChangeScene("StageEditor");

@@ -262,8 +262,8 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	cylinder_->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"), gameCamera_->GetCamera(), GameEngine::GetDirectXCommon());
 	cylinderTime_ = kMaxCylinderTime_;
 
-	option_ = std::make_unique<Option>();
-	option_->Initialize(input);
+	menu_ = std::make_unique<Menu>();
+	menu_->Initialize(input, this);
 
 	isTutorial_ = isTutorial;
 	tutorialNum_ = 0;
@@ -276,170 +276,195 @@ void Stage::Update() {
 	backGround_->Update();
 	hud_->Update();
 
-	if (!boss_->IsStartAnimation()) {
-		if (!debugCamera_) {
-			player_->Update();
-		}
-
-		if ((keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold) ||
-			(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
-			gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
-		}
-		if ((keyboard.keys[DIK_LSHIFT].idle && keyboard.keys[DIK_RSHIFT].idle) &&
-			!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
-			gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
-		}
-	}
-
-	if (option_->IsEnd()) {
-		if (keyboard.keys[DIK_ESCAPE].trigger ||
-			(pad.isConnected && pad.Button[PAD_BUTTON_START].trigger)) {
-			//タイトルに戻る
-			nextScene_ = "Title";
-			isEnd_ = true;
-
-			option_->Open();
-		}
-	} else {
-		option_->Update();
-	}
-
 	gameCamera_->Update();
 
-	target_->Update();
-
-	voxelEffect_->Update();
-
-	if (!isClear_) {
-
-		if (boss_->IsDead()) {
-			isClear_ = true;
-			nextScene_ = "Clear";
-			isEnd_ = true;
-		}
-		if (player_->IsDead()) {
-			isClear_ = false;
-			nextScene_ = "GameOver";
-			isEnd_ = true;
+	if (menu_->IsEnd()) {
+		if (keyboard.keys[DIK_ESCAPE].trigger ||
+			(pad.isConnected && pad.Button[PAD_BUTTON_START].trigger)) {
+			menu_->Open();
 		}
 
+		target_->Update();
 
-		if (pointLightElement_.intensity > 0.0f) {
-			pointLightElement_.intensity -= 0.05f;
-			if (pointLightElement_.intensity < 0.0f)pointLightElement_.intensity = 0.0f;
-			Matrix4x4 rotateMatrix = MakeRotateYMatrix(player_->GetTransform()->rotate.y);
-			pointLightElement_.position = player_->GetTransform()->translate + rotateMatrix * Vector3(0.0f, 0.0f, 1.0f);
-			pointLight_->SetPointLightElement(pointLightElement_);
-		}
+		voxelEffect_->Update();
 
-		for (auto& bullet : bullets_) {
-			bullet->Update();
-		}
-		for (auto& shockWave : shockWaves_) {
-			shockWave->Update();
-		}
-		for (auto& object : breakObjects_) {
-			object->Update();
-		}
-		for (auto& object : colliderObjects_) {
-			object->Update();
-		}
-		for (auto& item : items_) {
-			item->Update();
-		}
-
-		if (!isTutorial_) {
+		if (!boss_->IsStartAnimation()) {
 			if (!debugCamera_) {
-				boss_->Update();
+				player_->Update();
+			}
 
-				voxelEffect_->Collision(boss_->GetColliders());
+			if (Option::GetInstance()->GetOptionContents().isChangeCameraButtonHold) {
+				if ((keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold) ||
+					(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+						gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+					} else {
+						gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+					}
+				}
+				if ((keyboard.keys[DIK_LSHIFT].idle && keyboard.keys[DIK_RSHIFT].idle) &&
+					!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+						gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+					} else {
+						gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+					}
+				}
+			} else {
+				if ((keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) ||
+					(pad.isConnected && pad.Button[PAD_BUTTON_LT].trigger)) {
+					if (isCameraChange_) {
+						if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+							gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+							isCameraChange_ = 1 - isCameraChange_;
+						} else {
+							gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+							isCameraChange_ = 1 - isCameraChange_;
+						}
+					} else {
+						if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+							gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+							isCameraChange_ = 1 - isCameraChange_;
+						} else {
+							gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+							isCameraChange_ = 1 - isCameraChange_;
+						}
+					}
+				}
 			}
 		}
 
-		Collision();
+		if (!isClear_) {
 
-		std::erase_if(bullets_, [](const auto& bullet) {
-			return bullet->IsDead();
-			});
-		std::erase_if(shockWaves_, [](const auto& shockWave) {
-			return shockWave->IsDead();
-			});
-		std::erase_if(breakObjects_, [](const auto& object) {
-			return object->IsDead();
-			});
-		std::erase_if(items_, [](const auto& item) {
-			return item->IsDead();
-			});
-	}
-
-	particle_->Update();
-	particle_2_->Update();
-	particle_3_->Update();
-	particle_4_->Update();
-	particle_5_->Update();
-	particle_6_->Update();
-
-	ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
-	if (ringMaterial_.color.w > 0.0f) {
-		ringMaterial_.color.w -= kFPS * 2.0f;
-		if (ringMaterial_.color.w < 0.0f) {
-			ringMaterial_.color.w = 0.0f;
-		}
-	}
-
-	if (cylinderTime_ < kMaxCylinderTime_) {
-		cylinderTime_ += kFPS;
-		if (cylinderTime_ > kMaxCylinderTime_) {
-			cylinderTime_ = kMaxCylinderTime_;
-		}
-	}
-
-	cylinderTransform_.scale = Easing::EaseOut(kCylinderStartScale, kCylinderEndScale, cylinderTime_ / kMaxCylinderTime_);
-	cylinderMaterial_.color.w = Easing::EaseOut(0.0f, 1.0f, cylinderTime_ / kMaxCylinderTime_);
-	cylinderMaterial_.uvTransform = MakeTranslateMatrix({ Easing::EaseOut(0.0f,1.0f,cylinderTime_ / kMaxCylinderTime_),0.0f,0.0f });
-
-	gameCamera_->SetSepiaTone(player_->GetInvincibleTimeRate());
-
-	if (isTutorial_) {
-		switch (tutorialNum_)
-		{
-		case 0:
-			if (pad.Button[PAD_BUTTON_RT].trigger || keyboard.keys[DIK_Z].trigger || keyboard.keys[DIK_X].trigger) {
-				tutorialNum_++;
+			if (boss_->IsDead()) {
+				isClear_ = true;
+				ChangeScene("Clear");
 			}
-			break;
-		case 1:
-			if (pad.Button[PAD_BUTTON_B].trigger || keyboard.keys[DIK_C].trigger) {
-				tutorialNum_++;
+			if (player_->IsDead()) {
+				isClear_ = false;
+				ChangeScene("GameOver");
 			}
-			break;
-		case 2:
-			if (pad.Button[PAD_BUTTON_LT].trigger || keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) {
-				tutorialNum_++;
+
+
+			if (pointLightElement_.intensity > 0.0f) {
+				pointLightElement_.intensity -= 0.05f;
+				if (pointLightElement_.intensity < 0.0f)pointLightElement_.intensity = 0.0f;
+				Matrix4x4 rotateMatrix = MakeRotateYMatrix(player_->GetTransform()->rotate.y);
+				pointLightElement_.position = player_->GetTransform()->translate + rotateMatrix * Vector3(0.0f, 0.0f, 1.0f);
+				pointLight_->SetPointLightElement(pointLightElement_);
 			}
-			break;
-		default:
-			break;
+
+			for (auto& bullet : bullets_) {
+				bullet->Update();
+			}
+			for (auto& shockWave : shockWaves_) {
+				shockWave->Update();
+			}
+			for (auto& object : breakObjects_) {
+				object->Update();
+			}
+			for (auto& object : colliderObjects_) {
+				object->Update();
+			}
+			for (auto& item : items_) {
+				item->Update();
+			}
+
+			if (!isTutorial_) {
+				if (!debugCamera_) {
+					boss_->Update();
+
+					voxelEffect_->Collision(boss_->GetColliders());
+				}
+			}
+
+			Collision();
+
+			std::erase_if(bullets_, [](const auto& bullet) {
+				return bullet->IsDead();
+				});
+			std::erase_if(shockWaves_, [](const auto& shockWave) {
+				return shockWave->IsDead();
+				});
+			std::erase_if(breakObjects_, [](const auto& object) {
+				return object->IsDead();
+				});
+			std::erase_if(items_, [](const auto& item) {
+				return item->IsDead();
+				});
 		}
-	}
 
-	if (isTutorial_ && 
-		((pad.Button[PAD_BUTTON_RT].hold && pad.Button[PAD_BUTTON_B].hold) ||
-		((keyboard.keys[DIK_Z].trigger || keyboard.keys[DIK_X].trigger) && keyboard.keys[DIK_C].trigger)) && 
-		tutorialNum_ >= 3) {
+		particle_->Update();
+		particle_2_->Update();
+		particle_3_->Update();
+		particle_4_->Update();
+		particle_5_->Update();
+		particle_6_->Update();
 
-		isTutorial_ = false;
+		ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
+		if (ringMaterial_.color.w > 0.0f) {
+			ringMaterial_.color.w -= kFPS * 2.0f;
+			if (ringMaterial_.color.w < 0.0f) {
+				ringMaterial_.color.w = 0.0f;
+			}
+		}
 
-		gameCamera_->SetTargetSphere(boss_->GetTrackingSphere());
+		if (cylinderTime_ < kMaxCylinderTime_) {
+			cylinderTime_ += kFPS;
+			if (cylinderTime_ > kMaxCylinderTime_) {
+				cylinderTime_ = kMaxCylinderTime_;
+			}
+		}
 
-		cylinderTransform_ = boss_->GetTransform();
-		cylinderTransform_.translate.y = 0.0f;
-		cylinderTransform_.scale = { 1.5f,3.0f,1.5f };
-		cylinderMaterial_.color = { 1.0f,1.0f,1.0f,1.0f };
-		cylinderMaterial_.uvTransform = MakeIdentity4x4();
-		cylinderTime_ = 0.0f;
+		cylinderTransform_.scale = Easing::EaseOut(kCylinderStartScale, kCylinderEndScale, cylinderTime_ / kMaxCylinderTime_);
+		cylinderMaterial_.color.w = Easing::EaseOut(0.0f, 1.0f, cylinderTime_ / kMaxCylinderTime_);
+		cylinderMaterial_.uvTransform = MakeTranslateMatrix({ Easing::EaseOut(0.0f,1.0f,cylinderTime_ / kMaxCylinderTime_),0.0f,0.0f });
 
-		hud_->EndTutorial();
+		gameCamera_->SetSepiaTone(player_->GetInvincibleTimeRate());
+
+		if (isTutorial_) {
+			switch (tutorialNum_)
+			{
+			case 0:
+				if (pad.Button[PAD_BUTTON_RT].trigger || keyboard.keys[DIK_Z].trigger || keyboard.keys[DIK_X].trigger) {
+					tutorialNum_++;
+				}
+				break;
+			case 1:
+				if (pad.Button[PAD_BUTTON_B].trigger || keyboard.keys[DIK_C].trigger) {
+					tutorialNum_++;
+				}
+				break;
+			case 2:
+				if (pad.Button[PAD_BUTTON_LT].trigger || keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) {
+					tutorialNum_++;
+				}
+				break;
+			default:
+				break;
+			}
+		}
+
+		if (isTutorial_ &&
+			((pad.Button[PAD_BUTTON_RT].hold && pad.Button[PAD_BUTTON_B].hold) ||
+				((keyboard.keys[DIK_Z].trigger || keyboard.keys[DIK_X].trigger) && keyboard.keys[DIK_C].trigger)) &&
+			tutorialNum_ >= 3) {
+
+			isTutorial_ = false;
+
+			gameCamera_->SetTargetSphere(boss_->GetTrackingSphere());
+
+			cylinderTransform_ = boss_->GetTransform();
+			cylinderTransform_.translate.y = 0.0f;
+			cylinderTransform_.scale = { 1.5f,3.0f,1.5f };
+			cylinderMaterial_.color = { 1.0f,1.0f,1.0f,1.0f };
+			cylinderMaterial_.uvTransform = MakeIdentity4x4();
+			cylinderTime_ = 0.0f;
+
+			hud_->EndTutorial();
+		}
+	} else {
+		menu_->Update();
 	}
 }
 
@@ -494,8 +519,8 @@ void Stage::DrawHUD() {
 
 	hud_->Draw();
 
-	if (!option_->IsEnd()) {
-		option_->Draw();
+	if (!menu_->IsEnd()) {
+		menu_->Draw();
 	}
 
 }

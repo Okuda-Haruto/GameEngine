@@ -15,19 +15,21 @@
 #include "Entity/ColliderObject/ColliderObject.h"
 #include "Event/Event.h"
 #include "HUD/HUD.h"
+#include "Option/Option.h"
+#include "Menu/Menu.h"
 #include "../StageManager.h"
 
 #include "PrimitiveManager/PrimitiveCylinder.h"
 #include "ParticleEmitter/ParticleEmitter.h"
 #include "PrimitiveManager/PrimitiveRing.h"
 
-#include "Option/Option.h"
 
 //ステージ
 class Stage {
 protected:
 	//メインカメラ
 	std::shared_ptr<GameCamera> gameCamera_;
+	bool isCameraChange_;
 	
 	//HUD用カメラ
 	std::shared_ptr<Camera> hudCamera_;
@@ -64,8 +66,8 @@ protected:
 	//入力
 	std::shared_ptr<Input> input_;
 
-	//オプション画面
-	std::unique_ptr<Option> option_;
+	//メニュー画面
+	std::unique_ptr<Menu> menu_;
 
 	//光源	いつかは外部で管理したい
 	std::shared_ptr<DirectionalLight> directionalLight_;
@@ -161,4 +163,9 @@ public:
 	void ClearBreakObjects() { breakObjects_.clear(); }
 
 	void SetRingColorA(float a) { ringMaterial_.color.w = a; }
+
+	void ChangeScene(std::string sceneName) {
+		nextScene_ = sceneName; 
+		isEnd_ = true;
+	}
 };

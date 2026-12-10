@@ -337,9 +337,6 @@
     <ClCompile Include="GameEngine\Resource\InstancingObject\InstancingObject.cpp">
       <Filter>GameEngine\Resource\InstancingObject</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Option\Option.cpp">
-      <Filter>Application\Option</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Entity\Boss\BossStep\BossStep.cpp">
       <Filter>Application\Entity\Boss\BossStep</Filter>
     </ClCompile>
@@ -348,6 +345,12 @@
     </ClCompile>
     <ClCompile Include="Application\Entity\Boss\BossPattern\BossPattern.cpp">
       <Filter>Application\Entity\Boss\BossPattern</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Menu\Menu.cpp">
+      <Filter>Application\Menu</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Option\Option.cpp">
+      <Filter>Application\Option</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -783,9 +786,6 @@
     <ClInclude Include="GameEngine\Resource\InstancingObject\InstancingObject.h">
       <Filter>GameEngine\Resource\InstancingObject</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Option\Option.h">
-      <Filter>Application\Option</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Entity\Boss\BossStep\BossStep.h">
       <Filter>Application\Entity\Boss\BossStep</Filter>
     </ClInclude>
@@ -794,6 +794,12 @@
     </ClInclude>
     <ClInclude Include="Application\Entity\Boss\BossPattern\BossPattern.h">
       <Filter>Application\Entity\Boss\BossPattern</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Menu\Menu.h">
+      <Filter>Application\Menu</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Option\Option.h">
+      <Filter>Application\Option</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1112,9 +1118,6 @@
     <Filter Include="GameEngine\Resource\InstancingObject">
       <UniqueIdentifier>{2e29b912-1330-4d76-8ee4-d77e297824d9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Application\Option">
-      <UniqueIdentifier>{4a92d26d-c0dd-444b-8ed0-cb57af174af0}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Application\Entity\Boss\BossStep">
       <UniqueIdentifier>{75fe020e-d785-4fb0-8d9d-04b85eed126e}</UniqueIdentifier>
     </Filter>
@@ -1123,6 +1126,12 @@
     </Filter>
     <Filter Include="Application\Entity\Boss\BossPattern">
       <UniqueIdentifier>{9bae0ced-5e07-4afb-ab1c-3d95f7d120d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Menu">
+      <UniqueIdentifier>{4a92d26d-c0dd-444b-8ed0-cb57af174af0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Option">
+      <UniqueIdentifier>{29f49219-dd5a-4609-9fa8-4aafba948e1d}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
