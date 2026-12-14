@@ -428,7 +428,8 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	state_ = std::make_unique<BossMoveState>();
 	state_->Initialize(this, stage_);
 
-	BaseEntity::Initialize(trackingSphere_->radius, CollisionID_Enemy_Body);
+	BaseEntity::Initialize();
+	BaseEntity::Reset(trackingSphere_->radius, CollisionID_Enemy_Body);
 }
 
 void Boss::Update() {
@@ -564,10 +565,7 @@ void Boss::ShotShockWave(Vector3 startPoint, float length, float maxLifeTime) {
 		startPoint.x,0.0f,startPoint.z,
 	};
 
-	std::unique_ptr<PrimitiveCylinder> cylinder = std::make_unique<PrimitiveCylinder>();
-	cylinder->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"), gameCamera_->GetCamera(), GameEngine::GetDirectXCommon());
-
-	stage_->AddShockWave(transform, length, maxLifeTime, CollisionID_Enemy_Attack, move(cylinder));
+	stage_->AddShockWave(transform, length, maxLifeTime, CollisionID_Enemy_Attack, "resources/DebugResources/gradationLine.png");
 }
 
 void Boss::ReadBossFile(std::string filePath) {

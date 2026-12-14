@@ -53,5 +53,5 @@ void Event_AddShockWave::Initialize(Stage* stage, float range, float maxLifeTime
 }
 
 void Event_AddShockWave::Play(SRT transform) {
-	stage_->AddShockWave(transform, range_, maxLifeTime_, id_,move(cylinder_));
+	stage_->AddShockWave(transform, range_, maxLifeTime_, id_, "resources/DebugResources/gradationLine.png");
 }

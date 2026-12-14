@@ -29,7 +29,8 @@ void BreakObject::Initialize(SRT transform, float maxHP, std::weak_ptr<Model> mo
 	trackingSphere_->radius = Length(transform_.scale);
 	gameCamera_.lock()->SetTargetSphere(trackingSphere_);
 
-	BaseEntity::Initialize(trackingSphere_->radius, CollisionID_Item_Body);
+	BaseEntity::Initialize();
+	BaseEntity::Reset(trackingSphere_->radius, CollisionID_Item_Body);
 
 	OBB obb;
 	obb.center = { 0,0,0 };

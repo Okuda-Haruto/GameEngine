@@ -6,6 +6,8 @@
 #include "PrimitiveManager/PrimitiveManager.h"
 
 void Colliders::Initialize(Collider* collider) {
+	sphereColliders_.clear();
+	obbColliders_.clear();
 	collider_ = collider;
 }
 

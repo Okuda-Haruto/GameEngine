@@ -23,7 +23,9 @@ protected:
 
 public:
 	//初期化
-	void Initialize(float radius, CollisionID id);
+	void Initialize();
+
+	void Reset(float radius, int8_t collisonId);
 	//更新
 	virtual void Update();
 	//描画

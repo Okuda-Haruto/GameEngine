@@ -27,7 +27,8 @@ void Bomb::Initialize(SRT transform, float range, float maxLifeTime, CollisionID
 	lifeTime_ = 0.0f;
 	isDead_ = false;
 
-	BaseEntity::Initialize(1.0f, id);
+	BaseEntity::Initialize();
+	BaseEntity::Reset(1.0f, id);
 }
 
 void Bomb::Update() {

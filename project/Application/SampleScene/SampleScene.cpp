@@ -208,7 +208,7 @@ void SampleScene::Initialize() {
 	ringMaterial_.uvTransform = MakeTranslateMatrix({ 10,1.0f,1.0f });
 
 	cylinder_ = std::make_unique<PrimitiveCylinder>();
-	cylinder_->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"), defaultCamera_, GameEngine::GetDirectXCommon());
+	cylinder_->Initialize(defaultCamera_, GameEngine::GetDirectXCommon(), TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"));
 	cylinderTransform_ = {};
 	cylinderTransform_.translate = { 20,0,0 };
 	cylinderTransform_.scale = { 1,1,1 };

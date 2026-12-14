@@ -9,7 +9,7 @@ PrimitiveCylinder::~PrimitiveCylinder() {
 
 }
 
-void PrimitiveCylinder::Initialize(uint32_t textureIndex, std::weak_ptr<Camera> camera, DirectXCommon* dxCommon) {
+void PrimitiveCylinder::Initialize(std::weak_ptr<Camera> camera, DirectXCommon* dxCommon, uint32_t textureIndex) {
 
 	textureIndex_ = textureIndex;
 

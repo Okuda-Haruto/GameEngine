@@ -9,7 +9,6 @@
 constexpr float kFPS = 1.0f / 60.0f;
 
 Stage::~Stage() {
-	bullets_.clear();
 
 #ifdef USE_IMGUI
 	backGround_->SaveBackGround("resources/CSV/BackGround.csv");
@@ -26,6 +25,7 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	gameCamera_->Initialize(input_);
 	gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.0f);
 	Bullet::SetCamera(gameCamera_->GetCamera());
+	ShockWave::SetCamera(gameCamera_->GetCamera());
 	BreakObject::SetGameCamera(gameCamera_);
 	Item::SetCamera(gameCamera_->GetCamera());
 
@@ -229,6 +229,12 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	boss_->SetDirectionalLight(directionalLight_);
 	boss_->SetPointLight(pointLight_);
 
+	bulletPool_ = std::make_unique<BulletPool>();
+	bulletPool_->Initialize();
+
+	shockWavePool_ = std::make_unique<ShockWavePool>();
+	shockWavePool_->Initialize();
+
 	//接触可能オブジェクト
 	for (auto& object : stageData.colliderObjects) {
 		std::unique_ptr<ColliderObject> colliderObject = std::make_unique<ColliderObject>();
@@ -259,7 +265,7 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	ringMaterial_.uvTransform = MakeTranslateMatrix({ 1.0f,1.0f,1.0f });
 
 	cylinder_ = std::make_unique<PrimitiveCylinder>();
-	cylinder_->Initialize(TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"), gameCamera_->GetCamera(), GameEngine::GetDirectXCommon());
+	cylinder_->Initialize(gameCamera_->GetCamera(), GameEngine::GetDirectXCommon(), TextureManager::GetInstance()->GetSrvIndex("resources/DebugResources/gradationLine.png"));
 	cylinderTime_ = kMaxCylinderTime_;
 
 	menu_ = std::make_unique<Menu>();
@@ -354,12 +360,9 @@ void Stage::Update() {
 				pointLight_->SetPointLightElement(pointLightElement_);
 			}
 
-			for (auto& bullet : bullets_) {
-				bullet->Update();
-			}
-			for (auto& shockWave : shockWaves_) {
-				shockWave->Update();
-			}
+			bulletPool_->Update();
+			
+			shockWavePool_->Update();
 			for (auto& object : breakObjects_) {
 				object->Update();
 			}
@@ -380,12 +383,6 @@ void Stage::Update() {
 
 			Collision();
 
-			std::erase_if(bullets_, [](const auto& bullet) {
-				return bullet->IsDead();
-				});
-			std::erase_if(shockWaves_, [](const auto& shockWave) {
-				return shockWave->IsDead();
-				});
 			std::erase_if(breakObjects_, [](const auto& object) {
 				return object->IsDead();
 				});
@@ -476,9 +473,7 @@ void Stage::Draw() {
 		boss_->Draw();
 	}
 
-	for (auto& bullet : bullets_) {
-		bullet->Draw();
-	}
+	bulletPool_->Draw();
 
 	backGround_->Draw();
 
@@ -496,9 +491,8 @@ void Stage::Draw() {
 
 	ring_->DrawBillBoard(ringTransform_, ringMaterial_);
 
-	for (auto& shockWave : shockWaves_) {
-		shockWave->Draw();
-	}
+	shockWavePool_->Draw();
+
 	if(cylinderTime_ < kMaxCylinderTime_) {
 		cylinder_->Draw(cylinderTransform_, cylinderMaterial_);
 	}
@@ -531,12 +525,8 @@ void Stage::Collision() {
 	if (!isTutorial_) {
 		colliders.push_back(boss_.get()->GetColliders());
 	}
-	for (auto& bullet : bullets_) {
-		colliders.push_back(bullet.get()->GetColliders());
-	}
-	for (auto& shockWave : shockWaves_) {
-		colliders.push_back(shockWave.get()->GetColliders());
-	}
+	bulletPool_->OutputActiveColliders(colliders);
+	shockWavePool_->OutputActiveColliders(colliders);
 	for (auto& object : breakObjects_) {
 		colliders.push_back(object.get()->GetColliders());
 	}
@@ -662,9 +652,7 @@ Vector3 Stage::MoveWithCollision(SphereCollider& collider, Vector3 velocity) {
 	if (!isTutorial_) {
 		colliders.push_back(boss_.get()->GetColliders());
 	}
-	for (auto& bullet : bullets_) {
-		colliders.push_back(bullet.get()->GetColliders());
-	}
+	bulletPool_->OutputActiveColliders(colliders);
 	for (auto& object : breakObjects_) {
 		colliders.push_back(object.get()->GetColliders());
 	}
@@ -704,9 +692,9 @@ Vector3 Stage::MoveWithCollision(SphereCollider& collider, Vector3 velocity) {
 }
 
 void Stage::AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event){
+
 	std::unique_ptr<Bullet> newBullet = std::make_unique<Bullet>();
-	newBullet->Initialize(transform, speed, HP, id, Bullet::BulletMove::NormalBullet, model, move(event));
-	bullets_.push_back(move(newBullet));
+	bulletPool_->Acquire(transform, speed, HP, id, Bullet::BulletMove::NormalBullet, model, move(event));
 
 	Matrix4x4 rotateMatrix = MakeRotateYMatrix(transform.rotate.y);
 	pointLightElement_.position = transform.translate + rotateMatrix * Vector3(0.0f, 0.0f, 1.0f);
@@ -732,10 +720,10 @@ void Stage::AddBomb(SRT transform, float range, float maxLifeTime, CollisionID i
 	bombs_.push_back(move(newBomb));
 }
 
-void Stage::AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder) {
-	std::unique_ptr<ShockWave> newShockWave = std::make_unique<ShockWave>();
-	newShockWave->Initialize(transform, range, maxLifeTime, id, move(cylinder));
-	shockWaves_.push_back(move(newShockWave));
+void Stage::AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::string textureFilePath) {
+
+	shockWavePool_->Acquire(transform, range, maxLifeTime, id, TextureManager::GetInstance()->GetSrvIndex(textureFilePath));
+
 }
 
 void Stage::AddItem(SRT transform) {

@@ -7,9 +7,9 @@
 #include "Effect/VoxelEffect/VoxelEffect.h"
 #include "Entity/Player/Player.h"
 #include "Entity/Boss/Boss.h"
-#include "Entity/Bullet/Bullet.h"
+#include "Entity/Bullet/BulletPool/BulletPool.h"
 #include "Entity/Bomb/Bomb.h"
-#include "Entity/ShockWave/ShockWave.h"
+#include "Entity/ShockWave/ShockWavePool/ShockWavePool.h"
 #include "Entity/Item/Item.h"
 #include "Entity/BreakObject/BreakObject.h"
 #include "Entity/ColliderObject/ColliderObject.h"
@@ -46,9 +46,9 @@ protected:
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Boss> boss_;
 	//弾
-	std::list<std::unique_ptr<Bullet>> bullets_;
+	std::unique_ptr<BulletPool> bulletPool_;
 	std::list<std::unique_ptr<Bomb>> bombs_;
-	std::list<std::unique_ptr<ShockWave>> shockWaves_;
+	std::unique_ptr<ShockWavePool> shockWavePool_;
 
 	//アイテム
 	std::list<std::unique_ptr<Item>> items_;
@@ -137,7 +137,7 @@ public:
 	//後でクォータニオンにしたい
 	void AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
 	void AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
-	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder);
+	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::string textureFilePath);
 	void AddItem(SRT transform);
 	void AddBreakObject(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 

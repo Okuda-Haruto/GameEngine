@@ -352,6 +352,15 @@
     <ClCompile Include="Application\Option\Option.cpp">
       <Filter>Application\Option</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Entity\Bullet\BulletPool\BulletPool.cpp">
+      <Filter>Application\Entity\Bullet\BulletPool</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Entity\ShockWave\ShockWavePool\ShockWavePool.cpp">
+      <Filter>Application\Entity\ShockWave\ShockWavePool</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Entity\Bomb\BombPool\BombPool.cpp">
+      <Filter>Application\Entity\Bomb\BombPool</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\BackGround\Ground\Ground.h">
@@ -801,6 +810,15 @@
     <ClInclude Include="Application\Option\Option.h">
       <Filter>Application\Option</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Entity\Bullet\BulletPool\BulletPool.h">
+      <Filter>Application\Entity\Bullet\BulletPool</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Entity\ShockWave\ShockWavePool\ShockWavePool.h">
+      <Filter>Application\Entity\ShockWave\ShockWavePool</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Entity\Bomb\BombPool\BombPool.h">
+      <Filter>Application\Entity\Bomb\BombPool</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -1132,6 +1150,15 @@
     </Filter>
     <Filter Include="Application\Option">
       <UniqueIdentifier>{29f49219-dd5a-4609-9fa8-4aafba948e1d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Bullet\BulletPool">
+      <UniqueIdentifier>{21643618-7e93-442b-b042-c8e0d006810a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\ShockWave\ShockWavePool">
+      <UniqueIdentifier>{3bd5f7c1-3bd6-4f7c-b4c4-a4e44b55b1a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Bomb\BombPool">
+      <UniqueIdentifier>{dc42afff-c706-49f8-aa4c-76b5d6aede54}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>
