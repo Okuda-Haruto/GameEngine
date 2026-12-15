@@ -8,10 +8,10 @@
 #include "Entity/Player/Player.h"
 #include "Entity/Boss/Boss.h"
 #include "Entity/Bullet/BulletPool/BulletPool.h"
-#include "Entity/Bomb/Bomb.h"
+#include "Entity/Bomb/BombPool/BombPool.h"
 #include "Entity/ShockWave/ShockWavePool/ShockWavePool.h"
-#include "Entity/Item/Item.h"
-#include "Entity/BreakObject/BreakObject.h"
+#include "Entity/Item/ItemPool/ItemPool.h"
+#include "Entity/BreakObject/BreakObjectPool/BreakObjectPool.h"
 #include "Entity/ColliderObject/ColliderObject.h"
 #include "Event/Event.h"
 #include "HUD/HUD.h"
@@ -47,14 +47,14 @@ protected:
 	std::unique_ptr<Boss> boss_;
 	//弾
 	std::unique_ptr<BulletPool> bulletPool_;
-	std::list<std::unique_ptr<Bomb>> bombs_;
+	std::unique_ptr<BombPool> bombPool_;
 	std::unique_ptr<ShockWavePool> shockWavePool_;
 
 	//アイテム
-	std::list<std::unique_ptr<Item>> items_;
+	std::unique_ptr<ItemPool> itemPool_;
 
 	//破壊可能オブジェクト
-	std::list<std::unique_ptr<BreakObject>> breakObjects_;
+	std::unique_ptr<BreakObjectPool> breakObjectPool_;
 	//接触判定オブジェクト
 	std::vector<std::unique_ptr<ColliderObject>> colliderObjects_;
 
@@ -160,7 +160,7 @@ public:
 	std::string GetNextScene() { return nextScene_; }
 
 	void ClearColliderObjects() { colliderObjects_.clear(); }
-	void ClearBreakObjects() { breakObjects_.clear(); }
+	void ClearBreakObjects() { breakObjectPool_->Clear(); }
 
 	void SetRingColorA(float a) { ringMaterial_.color.w = a; }
 

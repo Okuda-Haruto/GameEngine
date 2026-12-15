@@ -1,48 +1,48 @@
-#include "BulletPool.h"
+#include "BombPool.h"
 
-Bullet* BulletPool::Acquire(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+Bomb* BombPool::Acquire(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 
-    for (auto& bullet : bullets_) {
-        if (bullet->IsDead()) {
+    for (auto& bomb : bombs_) {
+        if (bomb->IsDead()) {
 
-            bullet->Reset(transform, speed, HP, id, bulletMove, model, move(event));
-            return bullet.get();
+            bomb->Reset(transform, range, maxLifeTime, id, model, move(event));
+            return bomb.get();
         }
     }
     return nullptr;
 }
 
-void BulletPool::Initialize() {
+void BombPool::Initialize() {
 
-    for (auto& bullet : bullets_) {
-        bullet = std::make_unique<Bullet>();
-        bullet->Initialize();
+    for (auto& bomb : bombs_) {
+        bomb = std::make_unique<Bomb>();
+        bomb->Initialize();
     }
 }
 
-void BulletPool::Update() {
+void BombPool::Update() {
 
-    for (auto& bullet : bullets_) {
-        if (!bullet->IsDead()) {
-            bullet->Update();
+    for (auto& bomb : bombs_) {
+        if (!bomb->IsDead()) {
+            bomb->Update();
         }
     }
 }
 
-void BulletPool::Draw() {
+void BombPool::Draw() {
 
-    for (auto& bullet : bullets_) {
-        if (!bullet->IsDead()) {
-            bullet->Draw();
+    for (auto& bomb : bombs_) {
+        if (!bomb->IsDead()) {
+            bomb->Draw();
         }
     }
 }
 
-void BulletPool::OutputActiveColliders(std::list<const Colliders*>& colliders) {
+void BombPool::OutputActiveColliders(std::list<const Colliders*>& colliders) {
 
-    for (auto& bullet : bullets_) {
-        if (!bullet->IsDead()) {
-            colliders.push_back(bullet->GetColliders());
+    for (auto& bomb : bombs_) {
+        if (!bomb->IsDead()) {
+            colliders.push_back(bomb->GetColliders());
         }
     }
 }

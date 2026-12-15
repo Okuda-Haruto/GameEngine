@@ -9,28 +9,37 @@ std::weak_ptr<DirectionalLight> BreakObject::directionalLight_;
 std::weak_ptr<PointLight> BreakObject::pointLight_;
 Stage* BreakObject:: stage_;
 
-void BreakObject::Initialize(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent) {
-	
-	maxHP_ = maxHP;
-	HP_ = maxHP_;
-	deadEvent_ = move(deadEvent);
+void BreakObject::Initialize() {
 
 	//モデルの生成
 	object_ = std::make_unique<Object>();
-	object_->Initialize(model);
-	transform_ = transform;
-	object_->SetTransform(transform_);
 	object_->SetCamera(gameCamera_.lock()->GetCamera());
 	object_->SetDirectionalLight(directionalLight_.lock());
 	object_->SetPointLight(pointLight_.lock());
+
+	isDead_ = true;
+
+	BaseEntity::Initialize();
+}
+
+void BreakObject::Reset(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+
+	maxHP_ = maxHP;
+	HP_ = maxHP_;
+	deadEvent_ = move(event);
+
+	object_->Initialize(model);
+	transform_ = transform;
+	object_->SetTransform(transform_);
 
 	trackingSphere_ = std::make_shared<Sphere>();
 	trackingSphere_->center = transform_.translate;
 	trackingSphere_->radius = Length(transform_.scale);
 	gameCamera_.lock()->SetTargetSphere(trackingSphere_);
 
-	BaseEntity::Initialize();
-	BaseEntity::Reset(trackingSphere_->radius, CollisionID_Item_Body);
+	isDead_ = false;
+
+	BaseEntity::Reset(trackingSphere_->radius, CollisionID_Anything_Body);
 
 	OBB obb;
 	obb.center = { 0,0,0 };
@@ -60,14 +69,16 @@ void BreakObject::IsCollision(uint8_t targetId) {
 	if (targetId == CollisionID_Player_Attack) {	//プレイヤー攻撃
 		HP_--;
 
-		//particle_->Emit();
-
 		gameCamera_.lock()->SetShakeTime(0.05f);
 
 
-		if (IsDead() && deadEvent_) {
+		if (HP_ <= 0) {
 			stage_->BoxBreakEffect(transform_.translate);
-			deadEvent_->Play(transform_);
+			if (deadEvent_) {
+				deadEvent_->Play(transform_);
+			}
+			isDead_ = true;
+			trackingSphere_.reset();
 		}
 	}
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "../BaseEntity.h"
+#include "Event/Event.h"
 
 class Bomb : public BaseEntity {
 private:
@@ -12,10 +13,15 @@ private:
 	float maxLifeTime_;
 	float lifeTime_ = 0.0f;
 
+	//死亡時行動
+	std::unique_ptr<BaseEvent> deadEvent_;
+
 	bool isDead_ = false;
 public:
 	//初期化
-	void Initialize(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
+	void Initialize();
+
+	void Reset(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 	//更新処理
 	void Update();
 	//描画処理

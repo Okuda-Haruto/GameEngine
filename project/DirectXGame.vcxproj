@@ -83,8 +83,10 @@
     <ClCompile Include="Application\Entity\Boss\BossAction\BossAction.cpp" />
     <ClCompile Include="Application\Entity\Boss\BossPattern\BossPattern.cpp" />
     <ClCompile Include="Application\Entity\Boss\BossStep\BossStep.cpp" />
+    <ClCompile Include="Application\Entity\BreakObject\BreakObjectPool\BreakObjectPool.cpp" />
     <ClCompile Include="Application\Entity\Bullet\Bullet.cpp" />
     <ClCompile Include="Application\Entity\Bullet\BulletPool\BulletPool.cpp" />
+    <ClCompile Include="Application\Entity\Item\ItemPool\ItemPool.cpp" />
     <ClCompile Include="Application\Entity\ShockWave\ShockWavePool\ShockWavePool.cpp" />
     <ClCompile Include="Application\Event\Event.cpp" />
     <ClCompile Include="Application\Entity\ShockWave\ShockWave.cpp" />
@@ -299,8 +301,10 @@
     <ClInclude Include="Application\Entity\Boss\BossAction\BossAction.h" />
     <ClInclude Include="Application\Entity\Boss\BossPattern\BossPattern.h" />
     <ClInclude Include="Application\Entity\Boss\BossStep\BossStep.h" />
+    <ClInclude Include="Application\Entity\BreakObject\BreakObjectPool\BreakObjectPool.h" />
     <ClInclude Include="Application\Entity\Bullet\Bullet.h" />
     <ClInclude Include="Application\Entity\Bullet\BulletPool\BulletPool.h" />
+    <ClInclude Include="Application\Entity\Item\ItemPool\ItemPool.h" />
     <ClInclude Include="Application\Entity\ShockWave\ShockWavePool\ShockWavePool.h" />
     <ClInclude Include="Application\Event\Event.h" />
     <ClInclude Include="Application\Entity\ShockWave\ShockWave.h" />

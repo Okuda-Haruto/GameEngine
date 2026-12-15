@@ -12,6 +12,8 @@ void BaseEntity::Initialize() {
 
 void BaseEntity::Reset(float radius, int8_t collisonId) {
 
+	*colliderParent_ = MakeAffineMatrix(transform_.scale, transform_.rotate, transform_.translate);
+
 	Sphere sphere;
 	sphere.center = { 0.0f,0.0f,0.0f };
 	sphere.radius = radius;
