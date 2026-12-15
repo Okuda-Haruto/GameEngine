@@ -35,7 +35,7 @@ void Option::Default() {
 	contents_ = {};
 	contents_.lockOnCameraBaseOffsetZ = 10.0f;
 	contents_.lockOnCameraBaseOffsetY = 2.5f;
-	contents_.lockOnCameraSideOffset = 2.0f;
+	contents_.lockOnCameraSideOffset = 3.0f;
 	contents_.isChangeCameraButtonHold = true;
 	contents_.mainCameraType = GameCamera::CameraType::WideViewCamera;
 }

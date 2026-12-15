@@ -29,7 +29,7 @@ void HUD::Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_
 	hat_->SetCamera(hudCamera);
 	hat_->SetDirectionalLight(directionalLight);
 	for (int i = 0; i < 5; i++) {
-		hatTransform_[i].scale = {0.75f,0.75f,0.75f};
+		hatTransform_[i].scale = {0.5f,0.5f,0.5f};
 		hatTransform_[i].rotate.x = std::numbers::pi_v<float> / 180 * -25;
 		hatTransform_[i].translate = kBaseHatTranslate + Vector3{i * hatTransform_[i].scale.x * 2, 0.0f, 0.0f};
 		hatVelocity_[i] = {};
@@ -39,27 +39,27 @@ void HUD::Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_
 
 	sprite_[0] = std::make_unique<Sprite>();
 	sprite_[0]->Initialize("resources/Sprite/LT.png");
-	sprite_[0]->SetPosition(Vector2{ 1280 - 148 * 4,720 - 148 });
-	sprite_[0]->SetSize(Vector2{ 128,128 });
+	sprite_[0]->SetPosition(Vector2{ 1280 - 70 * 4,720 - 70 });
+	sprite_[0]->SetSize(Vector2{ 64,64 });
 	sprite_[1] = std::make_unique<Sprite>();
 	sprite_[1]->Initialize("resources/Sprite/RT.png");
-	sprite_[1]->SetPosition(Vector2{ 1280 - 148 * 3,720 - 148 });
-	sprite_[1]->SetSize(Vector2{ 128,128 });
+	sprite_[1]->SetPosition(Vector2{ 1280 - 70 * 3,720 - 70 });
+	sprite_[1]->SetSize(Vector2{ 64,64 });
 	sprite_[2] = std::make_unique<Sprite>();
 	sprite_[2]->Initialize("resources/Sprite/B.png");
-	sprite_[2]->SetPosition(Vector2{ 1280 - 148 * 2,720 - 148 });
-	sprite_[2]->SetSize(Vector2{ 128,128 });
+	sprite_[2]->SetPosition(Vector2{ 1280 - 70 * 2,720 - 70 });
+	sprite_[2]->SetSize(Vector2{ 64,64 });
 	sprite_[3] = std::make_unique<Sprite>();
 	sprite_[3]->Initialize("resources/Sprite/Reload_UI.png");
-	sprite_[3]->SetPosition(Vector2{ 1280 - 148,720 - 148 });
-	sprite_[3]->SetSize(Vector2{ 128,128 });
+	sprite_[3]->SetPosition(Vector2{ 1280 - 70,720 - 70 });
+	sprite_[3]->SetSize(Vector2{ 64,64 });
 
 	isTutorial_ = isTutorial;
 	tutorialNum_ = 0;
 	tutorialSprite_ = std::make_unique<Sprite>();
 	tutorialSprite_->Initialize("resources/Sprite/tutorial.png");
 	tutorialSprite_->SetAnchorPoint({ 0.5f,0.5f });
-	tutorialSprite_->SetPosition(Vector2{ 1280 / 2,128 + 20 });
+	tutorialSprite_->SetPosition(Vector2{ 1280 / 2,500 });
 	tutorialSprite_->SetSize(Vector2{ 417 * 2,64 * 2 });
 	tutorialSprite_->SetTextureSize({ 417,64 });
 }
