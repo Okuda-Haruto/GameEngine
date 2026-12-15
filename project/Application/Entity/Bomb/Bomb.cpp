@@ -8,26 +8,33 @@ std::weak_ptr<Camera> Bomb::camera_;
 std::weak_ptr<DirectionalLight> Bomb::directionalLight_;
 std::weak_ptr<PointLight> Bomb::pointLight_;
 
-void Bomb::Initialize(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model) {
+void Bomb::Initialize() {
+
+	object_ = std::make_unique<Object>();
+	object_->SetCamera(camera_.lock());
+	object_->SetDirectionalLight(directionalLight_.lock());
+	object_->SetPointLight(pointLight_.lock());
+
+	isDead_ = true;
+
+	BaseEntity::Initialize();
+}
+
+void Bomb::Reset(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 
 	range_ = range;
 	maxLifeTime_ = maxLifeTime;
 
-	object_ = std::make_unique<Object>();
 	object_->Initialize(model);
-	object_->SetCamera(camera_.lock());
-	object_->SetDirectionalLight(directionalLight_.lock());
-	object_->SetPointLight(pointLight_.lock());
-	object_->SetCubeTextureIndex(TextureManager::GetInstance()->GetSrvIndex("resources/BackGround/minedump_flats_1k.dds"));
-	std::vector<Parts> parts = object_->GetParts();
-	parts[0].material->environmentCoefficient = 1.0f;
-	object_->SetParts(parts[0], 0);
+
 	transform_ = transform;
+
+	deadEvent_ = move(event);
 
 	lifeTime_ = 0.0f;
 	isDead_ = false;
 
-	BaseEntity::Initialize(1.0f, id);
+	BaseEntity::Reset(1.0f, id);
 }
 
 void Bomb::Update() {
@@ -35,6 +42,7 @@ void Bomb::Update() {
 	if (lifeTime_ < maxLifeTime_) {
 		lifeTime_ += kFPS;
 		if (lifeTime_ >= maxLifeTime_) {
+			deadEvent_->Play(transform_);
 			isDead_ = true;
 		}
 	}

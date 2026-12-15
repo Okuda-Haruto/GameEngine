@@ -19,7 +19,9 @@ private:
 	bool isDead = false;
 public:
 	//初期化
-	void Initialize(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder);
+	void Initialize();
+
+	void Reset(SRT transform, float range, float maxLifeTime, CollisionID id, int32_t textureIndex);
 	//更新処理
 	void Update();
 	//描画処理

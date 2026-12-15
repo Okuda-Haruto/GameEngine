@@ -24,10 +24,14 @@ private:
 	//死亡時に発動する
 	std::unique_ptr<BaseEvent> deadEvent_;
 
+	bool isDead_;
+
 public:
 
 	//初期化
-	void Initialize(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent);
+	void Initialize();
+
+	void Reset(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 	//更新
 	void Update();
 	//描画
@@ -45,7 +49,8 @@ public:
 	void SetCamera(std::shared_ptr<Camera> camera) { object_->SetCamera(camera); }
 	const std::weak_ptr<GameCamera> GetGameCamera() { return gameCamera_; }
 
-	bool IsDead() const { return HP_ <= 0; }
+	void SetIsDead(bool isDead) { isDead_ = isDead; }
+	bool IsDead() const { return isDead_; }
 	float GetHP() const { return HP_; }
 
 	static void SetGameCamera(std::weak_ptr<GameCamera> gameCamera) { gameCamera_ = gameCamera; }

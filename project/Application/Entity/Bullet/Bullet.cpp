@@ -8,7 +8,19 @@ std::weak_ptr<Camera> Bullet::camera_;
 std::weak_ptr<DirectionalLight> Bullet::directionalLight_;
 std::weak_ptr<PointLight> Bullet::pointLight_;
 
-void Bullet::Initialize(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+void Bullet::Initialize() {
+	object_ = std::make_unique<Object>();
+	object_->SetCamera(camera_.lock());
+	object_->SetDirectionalLight(directionalLight_.lock());
+	object_->SetPointLight(pointLight_.lock());
+	object_->SetCubeTextureIndex(TextureManager::GetInstance()->GetSrvIndex("resources/BackGround/minedump_flats_1k.dds"));
+
+	isDead_ = true;
+
+	BaseEntity::Initialize();
+}
+
+void Bullet::Reset(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 	transform_ = transform;
 	speed_ = speed;
 	HP_ = HP;
@@ -16,12 +28,7 @@ void Bullet::Initialize(SRT transform, float speed, int32_t HP, CollisionID id, 
 	bulletMove_ = bulletMove;
 	deadEvent_ = move(event);
 
-	object_ = std::make_unique<Object>();
 	object_->Initialize(model);
-	object_->SetCamera(camera_.lock());
-	object_->SetDirectionalLight(directionalLight_.lock());
-	object_->SetPointLight(pointLight_.lock());
-	object_->SetCubeTextureIndex(TextureManager::GetInstance()->GetSrvIndex("resources/BackGround/minedump_flats_1k.dds"));
 	std::vector<Parts> parts = object_->GetParts();
 	parts[0].material->environmentCoefficient = 1.0f;
 	object_->SetParts(parts[0], 0);
@@ -32,7 +39,7 @@ void Bullet::Initialize(SRT transform, float speed, int32_t HP, CollisionID id, 
 	lifeTime_ = 0.0f;
 	isDead_ = false;
 
-	BaseEntity::Initialize(1.0f, collisionId_);
+	BaseEntity::Reset(transform_.scale.x, id);
 }
 
 void Bullet::Update() {

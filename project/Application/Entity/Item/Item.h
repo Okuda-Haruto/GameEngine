@@ -18,7 +18,9 @@ private:
 	Player* player_;
 public:
 	//初期化
-	void Initialize(SRT transform, Player* player);
+	void Initialize();
+
+	void Reset(SRT transform, Player* player, std::weak_ptr<Model> model);
 	//更新処理
 	void Update();
 	//描画処理

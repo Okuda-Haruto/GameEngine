@@ -7,11 +7,11 @@
 #include "Effect/VoxelEffect/VoxelEffect.h"
 #include "Entity/Player/Player.h"
 #include "Entity/Boss/Boss.h"
-#include "Entity/Bullet/Bullet.h"
-#include "Entity/Bomb/Bomb.h"
-#include "Entity/ShockWave/ShockWave.h"
-#include "Entity/Item/Item.h"
-#include "Entity/BreakObject/BreakObject.h"
+#include "Entity/Bullet/BulletPool/BulletPool.h"
+#include "Entity/Bomb/BombPool/BombPool.h"
+#include "Entity/ShockWave/ShockWavePool/ShockWavePool.h"
+#include "Entity/Item/ItemPool/ItemPool.h"
+#include "Entity/BreakObject/BreakObjectPool/BreakObjectPool.h"
 #include "Entity/ColliderObject/ColliderObject.h"
 #include "Event/Event.h"
 #include "HUD/HUD.h"
@@ -46,15 +46,15 @@ protected:
 	std::unique_ptr<Player> player_;
 	std::unique_ptr<Boss> boss_;
 	//弾
-	std::list<std::unique_ptr<Bullet>> bullets_;
-	std::list<std::unique_ptr<Bomb>> bombs_;
-	std::list<std::unique_ptr<ShockWave>> shockWaves_;
+	std::unique_ptr<BulletPool> bulletPool_;
+	std::unique_ptr<BombPool> bombPool_;
+	std::unique_ptr<ShockWavePool> shockWavePool_;
 
 	//アイテム
-	std::list<std::unique_ptr<Item>> items_;
+	std::unique_ptr<ItemPool> itemPool_;
 
 	//破壊可能オブジェクト
-	std::list<std::unique_ptr<BreakObject>> breakObjects_;
+	std::unique_ptr<BreakObjectPool> breakObjectPool_;
 	//接触判定オブジェクト
 	std::vector<std::unique_ptr<ColliderObject>> colliderObjects_;
 
@@ -137,7 +137,7 @@ public:
 	//後でクォータニオンにしたい
 	void AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
 	void AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
-	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder);
+	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::string textureFilePath);
 	void AddItem(SRT transform);
 	void AddBreakObject(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 
@@ -160,7 +160,7 @@ public:
 	std::string GetNextScene() { return nextScene_; }
 
 	void ClearColliderObjects() { colliderObjects_.clear(); }
-	void ClearBreakObjects() { breakObjects_.clear(); }
+	void ClearBreakObjects() { breakObjectPool_->Clear(); }
 
 	void SetRingColorA(float a) { ringMaterial_.color.w = a; }
 

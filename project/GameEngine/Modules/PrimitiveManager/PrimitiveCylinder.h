@@ -43,11 +43,13 @@ public:
 	~PrimitiveCylinder();
 
 	//初期値
-	void Initialize(uint32_t textureIndex, std::weak_ptr<Camera> camera, DirectXCommon* dxCommon);
+	void Initialize(std::weak_ptr<Camera> camera, DirectXCommon* dxCommon, uint32_t textureIndex = 0);
 
 	//描画処理
 	void Draw(SRT transform, Material material);
 	void DrawBillBoard(SRT transform, Material material);
+
+	void SetTextureIndex(uint32_t textureIndex) { textureIndex_ = textureIndex; }
 
 	//頂点バッファビュー
 	const D3D12_VERTEX_BUFFER_VIEW& GetVBV() { return vertexBufferView_; }

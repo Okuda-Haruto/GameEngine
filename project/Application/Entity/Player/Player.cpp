@@ -246,7 +246,8 @@ void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, st
 	state_ = std::make_unique<PlayerNormalState>();
 	state_->Initialize(this, input_);
 
-	BaseEntity::Initialize(1.5f, CollisionID_Player_Body);
+	BaseEntity::Initialize();
+	BaseEntity::Reset(1.5f, CollisionID_Player_Body);
 }
 
 void Player::Update() {

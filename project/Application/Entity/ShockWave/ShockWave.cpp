@@ -8,22 +8,31 @@ std::weak_ptr<Camera> ShockWave::camera_;
 std::weak_ptr<DirectionalLight> ShockWave::directionalLight_;
 std::weak_ptr<PointLight> ShockWave::pointLight_;
 
-void ShockWave::Initialize(SRT transform, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder) {
+void ShockWave::Initialize() {
+
+	cylinder_ = std::make_unique<PrimitiveCylinder>();
+	cylinder_->Initialize(camera_, GameEngine::GetDirectXCommon());
+
+	isDead = true;
+
+	BaseEntity::Initialize();
+}
+
+void ShockWave::Reset(SRT transform, float range, float maxLifeTime, CollisionID id, int32_t textureIndex) {
 
 	range_ = range;
 	maxLifeTime_ = maxLifeTime;
 	transform_ = transform;
 
-
-	cylinder_ = move(cylinder);
+	cylinder_->SetTextureIndex(textureIndex);
 
 	lifeTime_ = 0.0f;
-	isDead = false;
-
 	cylinderMaterial_.color = { 1.0f,1.0f,1.0f,1.0f };
 	cylinderMaterial_.uvTransform = MakeIdentity4x4();
 
-	BaseEntity::Initialize(1.0f, id);
+	isDead = false;
+
+	BaseEntity::Reset(transform_.scale.x, id);
 }
 
 void ShockWave::Update() {
@@ -46,9 +55,7 @@ void ShockWave::Update() {
 }
 
 void ShockWave::Draw() {
-	if (!isDead) {
-		cylinder_->Draw(transform_, cylinderMaterial_);
-	}
+	cylinder_->Draw(transform_, cylinderMaterial_);
 }
 
 void ShockWave::IsCollision(uint8_t targetId) {
