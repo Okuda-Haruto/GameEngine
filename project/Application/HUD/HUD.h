@@ -17,7 +17,7 @@ private:
 	//ハット用アニメーション時間
 	const float kMaxAnimationTime = 2.0f;
 	float animationTime_ = 0.0f;
-	const Vector3 kBaseHatTranslate = { -7.5f,3.5f,10.0f };
+	const Vector3 kBaseHatTranslate = { -7.5f,4.0f,10.0f };
 
 	//操作説明
 	std::array<std::unique_ptr<Sprite>, 4> sprite_;

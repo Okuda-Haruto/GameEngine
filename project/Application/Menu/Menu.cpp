@@ -114,6 +114,8 @@ void Menu::Initialize(std::weak_ptr<Input> input, Stage* stage) {
 	selectSprite_ = 0;
 
 	keyHoldTime_ = 0;
+	isStickMagunitude_ = false;
+	keyHoldCoolTime_ = 0;
 	menuEaseTime_ = 0;
 }
 
@@ -139,6 +141,7 @@ void Menu::Update() {
 
 		//キー入力継続時間
 		if (pad.Button[PAD_BUTTON_UP].hold || pad.Button[PAD_BUTTON_DOWN].hold || pad.Button[PAD_BUTTON_RIGHT].hold || pad.Button[PAD_BUTTON_LEFT].hold ||
+			pad.LeftStick.magnitude > 0.7f ||
 			keyboard.keys[DIK_UP].hold || keyboard.keys[DIK_DOWN].hold || keyboard.keys[DIK_RIGHT].hold || keyboard.keys[DIK_LEFT].hold ||
 			keyboard.keys[DIK_W].hold || keyboard.keys[DIK_S].hold || keyboard.keys[DIK_D].hold || keyboard.keys[DIK_A].hold
 			) {
@@ -147,29 +150,39 @@ void Menu::Update() {
 			keyHoldTime_ = 0;
 		}
 
+		if (keyHoldCoolTime_ < kMaxKeyHoldCoolTime) {
+			++keyHoldCoolTime_;
+		}
+
 		switch (selectedMenuCategory_)
 		{
 		case Menu::MenuCategory::Main:
 
-			if (pad.Button[PAD_BUTTON_UP].trigger ||
-				keyboard.keys[DIK_UP].trigger ||
-				keyboard.keys[DIK_W].trigger) {
+			if ((pad.Button[PAD_BUTTON_UP].trigger || (pad.Button[PAD_BUTTON_UP].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.y > 0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_UP].trigger || (keyboard.keys[DIK_UP].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_W].trigger || (keyboard.keys[DIK_W].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 				int itemIndex = int(selectedMenuItem_) - 1;
 				if (itemIndex < int(Menu::MenuItem::Resume)) {
 					itemIndex = int(Menu::MenuItem::Exit);
 				}
 				selectedMenuItem_ = MenuItem(itemIndex);
+
+				keyHoldCoolTime_ = 0;
 			}
-			if (pad.Button[PAD_BUTTON_DOWN].trigger ||
-				keyboard.keys[DIK_DOWN].trigger ||
-				keyboard.keys[DIK_S].trigger) {
+			if ((pad.Button[PAD_BUTTON_DOWN].trigger || (pad.Button[PAD_BUTTON_DOWN].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.y < -0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_DOWN].trigger || (keyboard.keys[DIK_DOWN].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_S].trigger || (keyboard.keys[DIK_S].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 				int itemIndex = int(selectedMenuItem_) + 1;
 				if (itemIndex > int(Menu::MenuItem::Exit)) {
 					itemIndex = int(Menu::MenuItem::Resume);
 				}
 				selectedMenuItem_ = MenuItem(itemIndex);
+
+				keyHoldCoolTime_ = 0;
 			}
 
 			selectSprite_ = int(selectedMenuItem_) - int(Menu::MenuItem::Resume);
@@ -214,25 +227,31 @@ void Menu::Update() {
 			}
 			break;
 		case Menu::MenuCategory::Option_Camera:
-			if (pad.Button[PAD_BUTTON_UP].trigger ||
-				keyboard.keys[DIK_UP].trigger ||
-				keyboard.keys[DIK_W].trigger) {
+			if ((pad.Button[PAD_BUTTON_UP].trigger || (pad.Button[PAD_BUTTON_UP].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.y > 0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_UP].trigger || (keyboard.keys[DIK_UP].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_W].trigger || (keyboard.keys[DIK_W].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 				int itemIndex = int(selectedMenuItem_) - 1;
 				if (itemIndex < int(Menu::MenuItem::LockOnCameraBaseOffsetY)) {
 					itemIndex = int(Menu::MenuItem::MainCameraType);
 				}
 				selectedMenuItem_ = MenuItem(itemIndex);
+
+				keyHoldCoolTime_ = 0;
 			}
-			if (pad.Button[PAD_BUTTON_DOWN].trigger ||
-				keyboard.keys[DIK_DOWN].trigger ||
-				keyboard.keys[DIK_S].trigger) {
+			if ((pad.Button[PAD_BUTTON_DOWN].trigger || (pad.Button[PAD_BUTTON_DOWN].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.y < -0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_DOWN].trigger || (keyboard.keys[DIK_DOWN].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+				(keyboard.keys[DIK_S].trigger || (keyboard.keys[DIK_S].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 				int itemIndex = int(selectedMenuItem_) + 1;
 				if (itemIndex > int(Menu::MenuItem::MainCameraType)) {
 					itemIndex = int(Menu::MenuItem::LockOnCameraBaseOffsetY);
 				}
 				selectedMenuItem_ = MenuItem(itemIndex);
+
+				keyHoldCoolTime_ = 0;
 			}
 
 			selectSprite_ = int(selectedMenuItem_) - int(Menu::MenuItem::LockOnCameraBaseOffsetY);
@@ -263,8 +282,10 @@ void Menu::Update() {
 			break;
 		}
 
+		isStickMagunitude_ = pad.LeftStick.magnitude > 0.7f;
+
 		//戻る
-		if (pad.Button[PAD_BUTTON_START].trigger || keyboard.keys[DIK_ESCAPE].trigger) {
+		if (pad.Button[PAD_BUTTON_START].trigger || pad.Button[PAD_BUTTON_A].trigger || keyboard.keys[DIK_ESCAPE].trigger) {
 			ExitCategory();
 			Option::GetInstance()->SetOptionContents(contents_);
 		}
@@ -423,18 +444,24 @@ void Menu::Close() {
 }
 
 template <typename T>
-void Menu::MenuItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard)  const {
+void Menu::MenuItemSlider(T& optionItem, T value, Pad pad, Keyboard keyboard) {
 
-	if (pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_D].trigger || (keyboard.keys[DIK_D].hold && keyHoldTime_ > 60)) {
+	if ((pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.x > 0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_D].trigger || (keyboard.keys[DIK_D].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 		optionItem += value;
-	} else if (pad.Button[PAD_BUTTON_LEFT].trigger || (pad.Button[PAD_BUTTON_LEFT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_LEFT].trigger || (keyboard.keys[DIK_LEFT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_A].trigger || (keyboard.keys[DIK_A].hold && keyHoldTime_ > 60)) {
+
+		keyHoldCoolTime_ = 0;
+	} else if ((pad.Button[PAD_BUTTON_LEFT].trigger || (pad.Button[PAD_BUTTON_LEFT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.x < -0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_LEFT].trigger || (keyboard.keys[DIK_LEFT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_A].trigger || (keyboard.keys[DIK_A].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 		optionItem -= value;
+
+		keyHoldCoolTime_ = 0;
 	}
 
 	if (optionItem < 0) {
@@ -452,26 +479,30 @@ void Menu::MenuItemButton(int& optionItem, Pad pad, Keyboard keyboard)  const {
 }
 
 //カメラを選択する設定項目
-void Menu::CameraTypeSlider(GameCamera::CameraType& optionItem, Pad pad, Keyboard keyboard)  const {
+void Menu::CameraTypeSlider(GameCamera::CameraType& optionItem, Pad pad, Keyboard keyboard) {
 
-	if (pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_D].trigger || (keyboard.keys[DIK_D].hold && keyHoldTime_ > 60)) {
+	if ((pad.Button[PAD_BUTTON_RIGHT].trigger || (pad.Button[PAD_BUTTON_RIGHT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.x > 0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_RIGHT].trigger || (keyboard.keys[DIK_RIGHT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_D].trigger || (keyboard.keys[DIK_D].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 		optionItem = GameCamera::CameraType(int(optionItem) + 1);
 
 		if (int(optionItem) > GameCamera::CameraType::WideViewCamera) {
 			optionItem = GameCamera::CameraType::LockOnCamera;
 		}
-	} else if (pad.Button[PAD_BUTTON_LEFT].trigger || (pad.Button[PAD_BUTTON_LEFT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_LEFT].trigger || (keyboard.keys[DIK_LEFT].hold && keyHoldTime_ > 60) ||
-		keyboard.keys[DIK_A].trigger || (keyboard.keys[DIK_A].hold && keyHoldTime_ > 60)) {
+		keyHoldCoolTime_ = 0;
+	} else if ((pad.Button[PAD_BUTTON_LEFT].trigger || (pad.Button[PAD_BUTTON_LEFT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		((pad.LeftStick.magnitude > 0.7f && pad.LeftStick.vector.x < -0.7f) && (!isStickMagunitude_ || (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_LEFT].trigger || (keyboard.keys[DIK_LEFT].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime))) ||
+		(keyboard.keys[DIK_A].trigger || (keyboard.keys[DIK_A].hold && (keyHoldTime_ >= kMaxKeyHodlTime && keyHoldCoolTime_ >= kMaxKeyHoldCoolTime)))) {
 
 		optionItem = GameCamera::CameraType(int(optionItem) - 1);
 
 		if (int(optionItem) < GameCamera::CameraType::LockOnCamera) {
 			optionItem = GameCamera::CameraType::WideViewCamera;
 		}
+		keyHoldCoolTime_ = 0;
 	}
 }
 
