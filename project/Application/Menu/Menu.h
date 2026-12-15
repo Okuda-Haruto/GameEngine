@@ -110,8 +110,15 @@ private:
 	bool isEnd_;
 
 	std::weak_ptr<Input> input_;
+
+	const int16_t kMaxKeyHodlTime = 30;
 	//キー入力時間
 	int16_t keyHoldTime_;
+	bool isStickMagunitude_;
+
+	const int16_t kMaxKeyHoldCoolTime = 6;
+
+	int16_t keyHoldCoolTime_;
 
 	Stage* stage_;
 
@@ -133,11 +140,11 @@ public:
 private:
 	//左右移動で移動する設定項目
 	template <typename T>
-	void MenuItemSlider(T& menuItem, T value, Pad pad, Keyboard keyboard) const;
+	void MenuItemSlider(T& menuItem, T value, Pad pad, Keyboard keyboard);
 	//ボタンで移動する設定項目
 	void MenuItemButton(int& menuItem, Pad pad, Keyboard keyboard) const;
 	//カメラを選択する設定項目
-	void CameraTypeSlider(GameCamera::CameraType& menuItem, Pad pad, Keyboard keyboard) const;
+	void CameraTypeSlider(GameCamera::CameraType& menuItem, Pad pad, Keyboard keyboard);
 
 	void DrawOptionNumber(float optionItem, Vector2 position);
 	void DrawOptionCheck(int optionItem, Vector2 position);

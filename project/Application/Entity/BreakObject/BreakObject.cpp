@@ -66,7 +66,10 @@ void BreakObject::IsCollision(uint8_t targetId) {
 
 		if (IsDead() && deadEvent_) {
 			stage_->BoxBreakEffect(transform_.translate);
-			deadEvent_->Play(transform_);
+
+			SRT eventTransform = transform_;
+			eventTransform.rotate.x = std::numbers::pi_v<float> / 6;
+			deadEvent_->Play(eventTransform);
 		}
 	}
 }
