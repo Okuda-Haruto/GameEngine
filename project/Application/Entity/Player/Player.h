@@ -132,6 +132,8 @@ private:
 
 	bool isTargeted_ = false;
 
+	bool isDead_;
+
 	//プレイヤー行動ステート
 	std::unique_ptr<BasePlayerState> state_;
 	//次の行動ステート
@@ -142,7 +144,9 @@ public:
 	~Player();
 
 	//初期化
-	void Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, std::shared_ptr<Input> input, SRT startTransform);
+	void Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, std::shared_ptr<Input> input);
+
+	void Reset(SRT startTransform);
 	//更新
 	void Update();
 	//描画

@@ -5,6 +5,7 @@
 
 #include "../BaseEntity.h"
 #include "../Player/Player.h"
+#include "../Entity/Bullet/Bullet.h"
 #include "GameCamera/GameCamera.h"
 #include "ParticleEmitter/ParticleEmitter.h"
 
@@ -142,7 +143,9 @@ public:
 	void SetIsAction(bool isAction) { isAction_ = isAction; }
 	bool IsAction() const { return isAction_; }
 
-	void ShotBullet(Vector3 startPoint, Vector3 rotate, float speed);
+	void ShotBullet(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, Bullet::BulletMove bulletMove);
+	void ShotBomb(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, float range, float bombLifeTime, float exprotionLifeTime, Bullet::BulletMove bulletMove);
+	void ShotBox(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, float HP, Bullet::BulletMove bulletMove);
 	void ShotShockWave(Vector3 startPoint, float length, float maxLifeTime);
 
 	void EmitMoveParticle(SRT transform) { moveParticle_->Emit(transform); }

@@ -28,6 +28,8 @@ void Bomb::Reset(SRT transform, float range, float maxLifeTime, CollisionID id, 
 	object_->Initialize(model);
 
 	transform_ = transform;
+	transform_.rotate = { -std::numbers::pi_v<float> / 2,0.0f,0.0f };
+	velocity_ = {};
 
 	deadEvent_ = move(event);
 
@@ -46,6 +48,15 @@ void Bomb::Update() {
 			isDead_ = true;
 		}
 	}
+
+	if (transform_.translate.y > transform_.scale.y) {
+		velocity_.y -= 0.1f;
+	} else {
+		velocity_.y = 0.0f;
+		transform_.translate.y = transform_.scale.y;
+	}
+
+	transform_.translate += velocity_;
 
 	object_->SetTransform(transform_);
 	BaseEntity::Update();

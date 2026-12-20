@@ -27,6 +27,8 @@ std::unique_ptr<BaseStep> ReadStepJson(const nlohmann::json_abi_v3_12_0::json& s
 		{ "Step_LockOnRelease",   [] { return std::make_unique<Step_LockOnRelease>(); } },
 		{ "Step_ShotBulletToFront",   [] { return std::make_unique<Step_ShotBulletToFront>(); } },
 		{ "Step_ShotBulletToTarget",   [] { return std::make_unique<Step_ShotBulletToTarget>(); } },
+		{ "Step_ThrowBombToTarget",   [] { return std::make_unique<Step_ThrowBombToTarget>(); } },
+		{ "Step_ThrowBoxToTarget",   [] { return std::make_unique<Step_ThrowBoxToTarget>(); } },
 		{ "Step_ShockWave",   [] { return std::make_unique<Step_ShockWave>(); } },
 	};
 
@@ -56,6 +58,8 @@ std::vector<std::string> GetStepNameList() {
 		{ "Step_LockOnRelease" },
 		{ "Step_ShotBulletToFront" },
 		{ "Step_ShotBulletToTarget" },
+		{ "Step_ThrowBombToTarget" },
+		{ "Step_ThrowBoxToTarget" },
 		{ "Step_ShockWave" },
 	};
 
@@ -79,6 +83,8 @@ std::unique_ptr<BaseStep> GetStep(std::string patternName) {
 		{ "Step_LockOnRelease",   [] { return std::make_unique<Step_LockOnRelease>(); } },
 		{ "Step_ShotBulletToFront",   [] { return std::make_unique<Step_ShotBulletToFront>(); } },
 		{ "Step_ShotBulletToTarget",   [] { return std::make_unique<Step_ShotBulletToTarget>(); } },
+		{ "Step_ThrowBombToTarget",   [] { return std::make_unique<Step_ThrowBombToTarget>(); } },
+		{ "Step_ThrowBoxToTarget",   [] { return std::make_unique<Step_ThrowBoxToTarget>(); } },
 		{ "Step_ShockWave",   [] { return std::make_unique<Step_ShockWave>(); } },
 	};
 
@@ -264,6 +270,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	trackingSphere_ = std::make_shared<Sphere>();
 	trackingSphere_->center = transform_.translate;
 	trackingSphere_->radius = Length(transform_.scale);
+	gameCamera_->SetTargetSphere(trackingSphere_);
 
 	damageParticle_ = std::make_unique<ParticleEmitter>("Particle_BossDamage");
 	moveParticle_ = std::make_unique<ParticleEmitter>("Particle_Move");
@@ -271,6 +278,8 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	std::unique_ptr<Step_WaitTime> step_WaitTime;
 	std::unique_ptr<Step_ShotBulletToFront> step_ShotBulletToFront;
 	std::unique_ptr<Step_ShotBulletToTarget> step_ShotBulletToTarget;
+	std::unique_ptr<Step_ThrowBombToTarget> step_ThrowBombToTarget;
+	std::unique_ptr<Step_ThrowBoxToTarget> step_ThrowBoxToTarget;
 	std::unique_ptr<Step_ShockWave> step_ShockWave;
 	std::unique_ptr<Step_MoveFront> step_MoveFront;
 	std::unique_ptr<Step_MoveFixedVelocity> step_MoveFixedVelocity;
@@ -285,7 +294,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	step_WaitTime->Initialize(0.25f);
 	steps.push_back(move(step_WaitTime));
 	step_ShotBulletToFront = std::make_unique<Step_ShotBulletToFront>();
-	step_ShotBulletToFront->Initialize(0.05f, 2.0f);
+	step_ShotBulletToFront->Initialize(0.05f, 2.0f, 1.5f);
 	steps.push_back(move(step_ShotBulletToFront));
 	steps.push_back(std::make_unique<Step_LockOnPlayer>());
 	step_WaitTime = std::make_unique<Step_WaitTime>();
@@ -296,7 +305,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	step_WaitTime->Initialize(0.25f);
 	steps.push_back(move(step_WaitTime));
 	step_ShotBulletToFront = std::make_unique<Step_ShotBulletToFront>();
-	step_ShotBulletToFront->Initialize(0.05f, 2.0f);
+	step_ShotBulletToFront->Initialize(0.05f, 2.0f, 1.5f);
 	steps.push_back(move(step_ShotBulletToFront));
 	steps.push_back(std::make_unique<Step_LockOnPlayer>());
 	step_WaitTime = std::make_unique<Step_WaitTime>();
@@ -306,12 +315,12 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	step_WaitTime = std::make_unique<Step_WaitTime>();
 	step_WaitTime->Initialize(0.25f);
 	steps.push_back(move(step_WaitTime));
-		step_ShotBulletToFront = std::make_unique<Step_ShotBulletToFront>();
-		step_ShotBulletToFront->Initialize(0.05f, 2.0f);
-		steps.push_back(move(step_ShotBulletToFront));
-		step_WaitTime = std::make_unique<Step_WaitTime>();
-		step_WaitTime->Initialize(0.01f);
-		steps.push_back(move(step_WaitTime));
+	step_ShotBulletToFront = std::make_unique<Step_ShotBulletToFront>();
+	step_ShotBulletToFront->Initialize(0.05f, 2.0f, 1.5f);
+	steps.push_back(move(step_ShotBulletToFront));
+	step_WaitTime = std::make_unique<Step_WaitTime>();
+	step_WaitTime->Initialize(0.01f);
+	steps.push_back(move(step_WaitTime));
 	step_WaitTime = std::make_unique<Step_WaitTime>();
 	step_WaitTime->Initialize(1.0f);
 	steps.push_back(move(step_WaitTime));
@@ -322,7 +331,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	action->SetSteps(move(steps));
 
 	PatternCondition condition{};
-	condition.nearDistance = 40.0f;
+	condition.nearDistance = 60.0f;
 	condition.priority = 6;
 
 	std::unique_ptr<BossPattern> pattern = std::make_unique<BossPattern>();
@@ -367,7 +376,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 
 	condition = {};
 	condition.ignoreObstacles = true;
-	condition.priority = 5;
+	condition.priority = 3;
 
 	pattern = std::make_unique<BossPattern>();
 	pattern->SetAction(move(action));
@@ -375,7 +384,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	pattern->Initialize(this);
 	patterns_["Jump"] = move(pattern);
 
-	//2
+	//3
 	steps.clear();
 	steps.push_back(std::make_unique<Step_LockOnPlayer>());
 	step_WaitTime = std::make_unique<Step_WaitTime>();
@@ -391,7 +400,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	steps.push_back(move(step_WaitTime));
 	for (int i = 0; i < 3; i++) {
 			step_ShotBulletToTarget = std::make_unique<Step_ShotBulletToTarget>();
-			step_ShotBulletToTarget->Initialize(0.1f, 2.0f);
+			step_ShotBulletToTarget->Initialize(0.1f, 2.0f, 1.5f);
 			steps.push_back(move(step_ShotBulletToTarget));
 		step_WaitTime = std::make_unique<Step_WaitTime>();
 		step_WaitTime->Initialize(0.1f);
@@ -413,7 +422,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	action->SetSteps(move(steps));
 
 	condition = {};
-	condition.farDistance = 60.0f;
+	condition.farDistance = 200.0f;
 	condition.ignoreObstacles = true;
 	condition.priority = 5;
 
@@ -422,6 +431,63 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 	pattern->SetCondition(condition);
 	pattern->Initialize(this);
 	patterns_["JumpShot"] = move(pattern);
+
+	//4
+	steps.clear();
+	step_WaitTime = std::make_unique<Step_WaitTime>();
+	step_WaitTime->Initialize(0.1f);
+	steps.push_back(move(step_WaitTime));
+	step_ThrowBombToTarget = std::make_unique<Step_ThrowBombToTarget>();
+	step_ThrowBombToTarget->Initialize(1.5f);
+	steps.push_back(move(step_ThrowBombToTarget));
+	step_WaitTime = std::make_unique<Step_WaitTime>();
+	step_WaitTime->Initialize(1.0f);
+	steps.push_back(move(step_WaitTime));
+
+
+
+	action = std::make_unique<BossAction>();
+	action->SetSteps(move(steps));
+
+	condition = {};
+	condition.nearDistance = 70.0f;
+	condition.ignoreObstacles = true;
+	condition.priority = 4;
+
+	pattern = std::make_unique<BossPattern>();
+	pattern->SetAction(move(action));
+	pattern->SetCondition(condition);
+	pattern->Initialize(this);
+	patterns_["ThrowBomb"] = move(pattern);
+
+	//5
+	steps.clear();
+	step_WaitTime = std::make_unique<Step_WaitTime>();
+	step_WaitTime->Initialize(0.1f);
+	steps.push_back(move(step_WaitTime));
+	step_ThrowBoxToTarget = std::make_unique<Step_ThrowBoxToTarget>();
+	step_ThrowBoxToTarget->Initialize(1.5f);
+	steps.push_back(move(step_ThrowBoxToTarget));
+	step_WaitTime = std::make_unique<Step_WaitTime>();
+	step_WaitTime->Initialize(1.0f);
+	steps.push_back(move(step_WaitTime));
+
+
+
+	action = std::make_unique<BossAction>();
+	action->SetSteps(move(steps));
+
+	condition = {};
+	condition.nearDistance = 70.0f;
+	condition.ignoreObstacles = true;
+	condition.minHpRate = 0.5f;
+	condition.priority = 4;
+
+	pattern = std::make_unique<BossPattern>();
+	pattern->SetAction(move(action));
+	pattern->SetCondition(condition);
+	pattern->Initialize(this);
+	patterns_["ThrowBox"] = move(pattern);
 
 	patternName_ = {};
 
@@ -547,7 +613,7 @@ void Boss::PatternMove(Vector3 velocity) {
 
 
 
-void Boss::ShotBullet(Vector3 startPoint, Vector3 rotate, float speed) {
+void Boss::ShotBullet(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, Bullet::BulletMove bulletMove) {
 	SRT transform = {
 		{1,1,1},
 		rotate,
@@ -555,8 +621,41 @@ void Boss::ShotBullet(Vector3 startPoint, Vector3 rotate, float speed) {
 	};
 
 	//プレイヤーには1回しか当たらないのでHPは1でいい
-	stage_->AddBullet(transform, speed, 1, CollisionID_Enemy_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+	stage_->AddBullet(transform, speed, 1, lifeTime, CollisionID_Enemy_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
 }
+
+void Boss::ShotBomb(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, float range, float bombLifeTime, float exprotionLifeTime, Bullet::BulletMove bulletMove) {
+	SRT transform = {
+		{ 1,1,1 },
+		rotate,
+		startPoint,
+	};
+
+	std::unique_ptr<Event_AddExplosion> explosion = std::make_unique<Event_AddExplosion>();
+	explosion->Initialize(stage_, range, bombLifeTime, CollisionID_Enemy_Attack, ModelManager::GetInstance()->GetModel("resources/Effect", "Explosion.obj"));
+	std::unique_ptr<Event_AddBomb> addbomb = std::make_unique<Event_AddBomb>();
+	addbomb->Initialize(stage_, range, bombLifeTime, CollisionID_Enemy_Attack, ModelManager::GetInstance()->GetModel("resources/Bomb", "Bomb.obj"), move(explosion));
+
+	//プレイヤーには1回しか当たらないのでHPは1でいい
+	stage_->AddBullet(transform, speed, 1, lifeTime, CollisionID_Enemy_Attack, Bullet::BulletMove::FallingBullet, ModelManager::GetInstance()->GetModel("resources/Bomb", "Bomb.obj"), move(addbomb));
+}
+
+void Boss::ShotBox(Vector3 startPoint, Vector3 rotate, float speed, float lifeTime, float maxHP, Bullet::BulletMove bulletMove) {
+	SRT transform = {
+		{ 2,2,2 },
+		rotate,
+		startPoint,
+	};
+
+	std::unique_ptr<Event_AddItem> addItem = std::make_unique<Event_AddItem>();
+	addItem->Initialize(stage_);
+	std::unique_ptr<Event_AddBreakObject> addBreakObject = std::make_unique<Event_AddBreakObject>();
+	addBreakObject->Initialize(stage_, maxHP, ModelManager::GetInstance()->GetModel("resources/Object", "Box.obj"), move(addItem));
+
+	//プレイヤーには1回しか当たらないのでHPは1でいい
+	stage_->AddBullet(transform, speed, 1, lifeTime, CollisionID_Enemy_Attack, Bullet::BulletMove::FallingBullet, ModelManager::GetInstance()->GetModel("resources/Object", "Box.obj"), move(addBreakObject));
+}
+
 
 void Boss::ShotShockWave(Vector3 startPoint, float length, float maxLifeTime) {
 	SRT transform = {
