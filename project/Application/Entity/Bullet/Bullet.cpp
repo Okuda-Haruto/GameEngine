@@ -20,10 +20,11 @@ void Bullet::Initialize() {
 	BaseEntity::Initialize();
 }
 
-void Bullet::Reset(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+void Bullet::Reset(SRT transform, float speed, int32_t HP, float lifeTime, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 	transform_ = transform;
 	speed_ = speed;
 	HP_ = HP;
+	maxLifeTime_ = lifeTime;
 	collisionId_ = id;
 	bulletMove_ = bulletMove;
 	deadEvent_ = move(event);
@@ -44,16 +45,17 @@ void Bullet::Reset(SRT transform, float speed, int32_t HP, CollisionID id, Bulle
 
 void Bullet::Update() {
 
-	if (lifeTime_ < kMaxLifeTime_) {
+	if (lifeTime_ < maxLifeTime_) {
 		lifeTime_ += kFPS;
-		if (lifeTime_ >= kMaxLifeTime_) {
+		if (lifeTime_ >= maxLifeTime_) {
 			isDead_ = true;
 		}
 	}
 
-	if (transform_.rotate.x > std::numbers::pi_v<float> *2)transform_.rotate.x -= std::numbers::pi_v<float> *2;
-	if (transform_.rotate.y > std::numbers::pi_v<float> *2)transform_.rotate.y -= std::numbers::pi_v<float> *2;
-	if (transform_.rotate.z > std::numbers::pi_v<float> *2)transform_.rotate.z -= std::numbers::pi_v<float> *2;
+	Vector3 rotate{};
+	rotate.y = std::atan2(velocity_.x, velocity_.z);
+	float length = Length(Vector3{ velocity_.x, 0.0f, velocity_.z });
+	rotate.x = std::atan2(-velocity_.y, length);
 
 	if (!isDead_) {
 		switch (bulletMove_)
@@ -62,7 +64,7 @@ void Bullet::Update() {
 			transform_.translate += velocity_;
 			break;
 		case Bullet::BulletMove::FallingBullet:
-			velocity_.y -= 0.1f;
+			velocity_.y -= 0.05f;
 			transform_.translate += velocity_;
 			break;
 		case Bullet::BulletMove::HomingBullet:
@@ -70,6 +72,14 @@ void Bullet::Update() {
 		default:
 			break;
 		}
+	}
+
+	if (transform_.translate.y < transform_.scale.y) {
+		isDead_ = true;
+	}
+
+	if (isDead_ && deadEvent_) {
+		deadEvent_->Play(transform_);
 	}
 
 	object_->SetTransform(transform_);

@@ -367,6 +367,12 @@
     <ClCompile Include="Application\Entity\BreakObject\BreakObjectPool\BreakObjectPool.cpp">
       <Filter>Application\Entity\BreakObject\BreakObjectPool</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Entity\Explosion\Explosion.cpp">
+      <Filter>Application\Entity\Exprotion</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Entity\Explosion\ExplosionPool\ExplosionPool.cpp">
+      <Filter>Application\Entity\Exprotion\ExplosionPool</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\BackGround\Ground\Ground.h">
@@ -831,6 +837,12 @@
     <ClInclude Include="Application\Entity\BreakObject\BreakObjectPool\BreakObjectPool.h">
       <Filter>Application\Entity\BreakObject\BreakObjectPool</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Entity\Explosion\Explosion.h">
+      <Filter>Application\Entity\Exprotion</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Entity\Explosion\ExplosionPool\ExplosionPool.h">
+      <Filter>Application\Entity\Exprotion\ExplosionPool</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
@@ -1177,6 +1189,12 @@
     </Filter>
     <Filter Include="Application\Entity\BreakObject\BreakObjectPool">
       <UniqueIdentifier>{ebef66b1-f0c5-45aa-8220-919b66a02e56}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Exprotion">
+      <UniqueIdentifier>{49e82c1c-6df5-41d0-8c80-5cbeebf90b0a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Entity\Exprotion\ExplosionPool">
+      <UniqueIdentifier>{b434e16f-11ef-467a-868f-6e9c023c5536}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

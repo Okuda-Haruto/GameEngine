@@ -1,11 +1,11 @@
 #include "BulletPool.h"
 
-Bullet* BulletPool::Acquire(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+Bullet* BulletPool::Acquire(SRT transform, float speed, int32_t HP, float lifeTime, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
 
     for (auto& bullet : bullets_) {
         if (bullet->IsDead()) {
 
-            bullet->Reset(transform, speed, HP, id, bulletMove, model, move(event));
+            bullet->Reset(transform, speed, HP, lifeTime, id, bulletMove, model, move(event));
             return bullet.get();
         }
     }

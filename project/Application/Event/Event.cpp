@@ -1,19 +1,19 @@
 #include "Event.h"
 #include "StageManager/Stage/Stage.h"
 
-void Event_Explosion::Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, float damage) {
+void Event_AddExplosion::Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model) {
 	stage_ = stage;
 	range_ = range;
 	maxLifeTime_ = maxLifeTime;
 	id_ = id;
-	damage_ = damage;
+	model_ = model;
 }
 
-void Event_Explosion::Play(SRT transform) {
-	stage_->Explosion(transform.translate, range_, maxLifeTime_, id_, damage_);
+void Event_AddExplosion::Play(SRT transform) {
+	stage_->AddExplosion(transform, range_, maxLifeTime_, id_, model_);
 }
 
-void Event_AddBreakObject::Initialize(Stage* stage, float maxHP, std::shared_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent) {
+void Event_AddBreakObject::Initialize(Stage* stage, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent) {
 	stage_ = stage;
 	maxHP_ = maxHP;
 	model_ = model;
@@ -32,16 +32,17 @@ void Event_AddItem::Play(SRT transform) {
 	stage_->AddItem(transform);
 }
 
-void Event_AddBomb::Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::shared_ptr<Model> model) {
+void Event_AddBomb::Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent) {
 	stage_ = stage;
 	range_ = range;
 	maxLifeTime_ = maxLifeTime;
 	id_ = id;
 	model_ = model;
+	deadEvent_ = move(deadEvent);
 }
 
 void Event_AddBomb::Play(SRT transform) {
-	stage_->AddBomb(transform, range_, maxLifeTime_, id_, model_);
+	stage_->AddBomb(transform, range_, maxLifeTime_, id_, model_, move(deadEvent_));
 }
 
 void Event_AddShockWave::Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::unique_ptr<PrimitiveCylinder> cylinder) {

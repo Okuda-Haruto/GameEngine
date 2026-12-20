@@ -13,15 +13,15 @@ public:
 	virtual void Play(SRT transform) = 0;
 };
 
-class Event_Explosion : public BaseEvent {
+class Event_AddExplosion : public BaseEvent {
 private:
 	Stage* stage_;
 	float range_;
 	float maxLifeTime_;
 	CollisionID id_;
-	float damage_;
+	std::weak_ptr<Model> model_;
 public:
-	void Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, float damage);
+	void Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
 	void Play(SRT transform) override;
 };
 
@@ -29,10 +29,10 @@ class Event_AddBreakObject : public  BaseEvent {
 private:
 	Stage* stage_;
 	float maxHP_;
-	std::shared_ptr<Model> model_;
+	std::weak_ptr<Model> model_;
 	std::unique_ptr<BaseEvent> deadEvent_;
 public:
-	void Initialize(Stage* stage, float maxHP, std::shared_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent);
+	void Initialize(Stage* stage, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent);
 	void Play(SRT transform) override;
 };
 
@@ -50,9 +50,10 @@ private:
 	float range_;
 	float maxLifeTime_;
 	CollisionID id_;
-	std::shared_ptr<Model> model_;
+	std::weak_ptr<Model> model_;
+	std::unique_ptr<BaseEvent> deadEvent_;
 public:
-	void Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::shared_ptr<Model> model);
+	void Initialize(Stage* stage, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> deadEvent);
 	void Play(SRT transform) override;
 };
 

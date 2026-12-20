@@ -335,8 +335,10 @@ class Step_ShotBulletToFront : public BaseStep {
 private:
 	float spread_;
 	float speed_;
+	float lifeTime_;
+	int32_t bulletType_;
 public:
-	void Initialize(float spread, float speed) { spread_ = spread; speed_ = speed; }
+	void Initialize(float spread, float speed, float lifeTime) { spread_ = spread; speed_ = speed; lifeTime_ = lifeTime; }
 	void Activate(BossAction* action) override;
 
 	nlohmann::json WriteStep() override {
@@ -344,16 +346,18 @@ public:
 			{ "step","Step_ShotBulletToFront" },
 			{ "spread",spread_ },
 			{ "speed",speed_ },
+			{ "lifeTime",lifeTime_ },
 		};
 	}
 
 	void ReadStep(const nlohmann::json_abi_v3_12_0::json& stepJson) override {
-		Initialize(stepJson["spread"], stepJson["speed"]);
+		Initialize(stepJson["spread"], stepJson["speed"], stepJson["lifeTime"]);
 	}
 	void EditorItem() override {
 #ifdef USE_IMGUI
 		ImGui::DragFloat("拡散角度", &spread_);
 		ImGui::DragFloat("指定速度", &speed_);
+		ImGui::DragFloat("指定時間", &lifeTime_);
 #endif
 	}
 	std::string GetName() override {
@@ -366,8 +370,10 @@ class Step_ShotBulletToTarget : public BaseStep {
 private:
 	float spread_;
 	float speed_;
+	float lifeTime_;
+	int32_t bulletType_;
 public:
-	void Initialize(float spread, float speed) { spread_ = spread; speed_ = speed; }
+	void Initialize(float spread, float speed, float lifeTime) { spread_ = spread; speed_ = speed; lifeTime_ = lifeTime; }
 	void Activate(BossAction* action) override;
 
 	nlohmann::json WriteStep() override {
@@ -375,20 +381,81 @@ public:
 			{ "step","Step_ShotBulletToTarget" },
 			{ "spread",spread_ },
 			{ "speed",speed_ },
+			{ "lifeTime",lifeTime_ },
 		};
 	}
 
 	void ReadStep(const nlohmann::json_abi_v3_12_0::json& stepJson) override {
-		Initialize(stepJson["spread"], stepJson["speed"]);
+		Initialize(stepJson["spread"], stepJson["speed"], stepJson["lifeTime"]);
 	}
 	void EditorItem() override {
 #ifdef USE_IMGUI
 		ImGui::DragFloat("拡散角度", &spread_);
 		ImGui::DragFloat("指定速度", &speed_);
+		ImGui::DragFloat("指定時間", &lifeTime_);
 #endif
 	}
 	std::string GetName() override {
 		return "Step_ShotBulletToTarget";
+	}
+};
+
+//ターゲットに対して爆弾投射
+class Step_ThrowBombToTarget : public BaseStep {
+private:
+	float lifeTime_;
+	int32_t bulletType_;
+public:
+	void Initialize(float lifeTime) { lifeTime_ = lifeTime; }
+	void Activate(BossAction* action) override;
+
+	nlohmann::json WriteStep() override {
+		return{
+			{ "step","Step_ThrowBombToTarget" },
+			{ "lifeTime",lifeTime_ },
+		};
+	}
+
+	void ReadStep(const nlohmann::json_abi_v3_12_0::json& stepJson) override {
+		Initialize(stepJson["lifeTime"]);
+	}
+	void EditorItem() override {
+#ifdef USE_IMGUI
+		ImGui::DragFloat("指定時間", &lifeTime_);
+#endif
+	}
+	std::string GetName() override {
+		return "Step_ThrowBombToTarget";
+	}
+};
+
+
+//ターゲットに対して箱投射
+class Step_ThrowBoxToTarget : public BaseStep {
+private:
+	float lifeTime_;
+	int32_t bulletType_;
+public:
+	void Initialize(float lifeTime) { lifeTime_ = lifeTime; }
+	void Activate(BossAction* action) override;
+
+	nlohmann::json WriteStep() override {
+		return{
+			{ "step","Step_ThrowBoxToTarget" },
+			{ "lifeTime",lifeTime_ },
+		};
+	}
+
+	void ReadStep(const nlohmann::json_abi_v3_12_0::json& stepJson) override {
+		Initialize(stepJson["lifeTime"]);
+	}
+	void EditorItem() override {
+#ifdef USE_IMGUI
+		ImGui::DragFloat("指定時間", &lifeTime_);
+#endif
+	}
+	std::string GetName() override {
+		return "Step_ThrowBoxToTarget";
 	}
 };
 

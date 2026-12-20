@@ -10,6 +10,7 @@
 #include "Entity/Bullet/BulletPool/BulletPool.h"
 #include "Entity/Bomb/BombPool/BombPool.h"
 #include "Entity/ShockWave/ShockWavePool/ShockWavePool.h"
+#include "Entity/Explosion/ExplosionPool/ExplosionPool.h"
 #include "Entity/Item/ItemPool/ItemPool.h"
 #include "Entity/BreakObject/BreakObjectPool/BreakObjectPool.h"
 #include "Entity/ColliderObject/ColliderObject.h"
@@ -27,6 +28,9 @@
 //ステージ
 class Stage {
 protected:
+
+	StageData data_;
+
 	//メインカメラ
 	std::shared_ptr<GameCamera> gameCamera_;
 	bool isCameraChange_;
@@ -49,6 +53,7 @@ protected:
 	std::unique_ptr<BulletPool> bulletPool_;
 	std::unique_ptr<BombPool> bombPool_;
 	std::unique_ptr<ShockWavePool> shockWavePool_;
+	std::unique_ptr<ExplosionPool> explosionPool_;
 
 	//アイテム
 	std::unique_ptr<ItemPool> itemPool_;
@@ -135,15 +140,15 @@ public:
 	Vector3 MoveWithCollision(SphereCollider& collider, Vector3 velocity);
 
 	//後でクォータニオンにしたい
-	void AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
-	void AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
+	void AddBullet(SRT transform, float speed, int32_t HP, float lifeTime, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event = nullptr);
+	void AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 	void AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::string textureFilePath);
 	void AddItem(SRT transform);
 	void AddBreakObject(SRT transform, float maxHP, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event);
 
 	void AddVoxelEffect(SRT transform, Vector3 velocity);
 
-	void Explosion(Vector3 position, float range, float maxLifeTime, CollisionID id, float damage);
+	void AddExplosion(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model);
 
 	void BoxBreakEffect(Vector3 position);
 

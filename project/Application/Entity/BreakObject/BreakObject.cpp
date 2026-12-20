@@ -54,8 +54,20 @@ void BreakObject::Reset(SRT transform, float maxHP, std::weak_ptr<Model> model, 
 
 void BreakObject::Update() {
 
+	if (transform_.translate.y > transform_.scale.y) {
+		velocity_.y -= 0.1f;
+	} else {
+		velocity_.y = 0.0f;
+		transform_.translate.y = transform_.scale.y;
+	}
+
+	transform_.translate += velocity_;
+
 	trackingSphere_->center = transform_.translate;
 	trackingSphere_->radius = Length(transform_.scale);
+
+	object_->SetTransform(transform_);
+
 #ifdef USE_IMGUI
 	PrimitiveManager::GetInstance()->AddSphere(*trackingSphere_);
 #endif // USE_IMGUI

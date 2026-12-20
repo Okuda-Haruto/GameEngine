@@ -215,7 +215,7 @@ Player::~Player() {
 
 }
 
-void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, std::shared_ptr<Input> input, SRT startTransform) {
+void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, std::shared_ptr<Input> input) {
 	stage_ = stage;
 	gameCamera_ = gameCamera;
 	input_ = input;
@@ -227,11 +227,20 @@ void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, st
 
 	//モデルの生成
 	object_ = std::make_unique<Object>();
+
+	trackingTransform_ = std::make_unique<SRT>();
+
+	isDead_ = true;
+
+	BaseEntity::Initialize();
+}
+
+void Player::Reset(SRT startTransform) {
+
 	object_->Initialize(ModelHolder::GetInstance()->GetModel(ModelIndex::Player));
 	transform_ = startTransform;
 	object_->SetTransform(transform_);
 
-	trackingTransform_ = std::make_unique<SRT>();
 	*trackingTransform_ = transform_;
 
 	velocity_ = {};
@@ -241,12 +250,16 @@ void Player::Initialize(Stage* stage, std::shared_ptr<GameCamera> gameCamera, st
 	remainingRounds_ = kMaxRemainingRounds;
 	justShotTime_ = kMaxJustShotTime;
 
-	isTargeted_ = false;
+	transform_ = startTransform;
+	object_->SetTransform(transform_);
 
 	state_ = std::make_unique<PlayerNormalState>();
 	state_->Initialize(this, input_);
 
-	BaseEntity::Initialize();
+	isTargeted_ = false;
+
+	isDead_ = false;
+
 	BaseEntity::Reset(1.5f, CollisionID_Player_Body);
 }
 
@@ -467,13 +480,13 @@ void Player::Dodge(PlayerDodgeState::DODGE_ANGLE angle, float easingRate) {
 void Player::Shot() {
 	//ジャスト射撃成功
 	if (justShotTime_ < kMaxJustShotTime) {
-		stage_->AddBullet(transform_, 3.0f, 3, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+		stage_->AddBullet(transform_, 3.0f, 3, 1.5f, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
 		gameCamera_->SetShakeTime(0.3f);
 		//次の射撃までを早める
 		shotCooltime_ = kMaxShotCooltime / 2;
 	//通常射撃
 	} else {
-		stage_->AddBullet(transform_, 2.0f, 1, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+		stage_->AddBullet(transform_, 2.0f, 1, 1.5f, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
 		gameCamera_->SetShakeTime(0.1f);
 		shotCooltime_ = 0.0f;
 	}
@@ -482,7 +495,7 @@ void Player::Shot() {
 }
 
 void Player::HoldShot() {
-	stage_->AddBullet(transform_, 2.0f, 1, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
+	stage_->AddBullet(transform_, 2.0f, 1, 1.5f, CollisionID_Player_Attack, Bullet::BulletMove::NormalBullet, ModelManager::GetInstance()->GetModel("resources/Bullet", "Bullet.obj"));
 	gameCamera_->SetShakeTime(0.1f);
 	--remainingRounds_;
 	shotCooltime_ = 0.0f;

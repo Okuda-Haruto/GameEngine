@@ -15,8 +15,10 @@ Stage::~Stage() {
 #endif
 }
 
-void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Input> input) {
+void Stage::Initialize(bool isTutorial, StageData data, std::shared_ptr<Input> input) {
 	input_ = input;
+
+	data_ = data;
 
 	BreakObject::SetStage(this);
 
@@ -27,6 +29,7 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	Bullet::SetCamera(gameCamera_->GetCamera());
 	Bomb::SetCamera(gameCamera_->GetCamera());
 	ShockWave::SetCamera(gameCamera_->GetCamera());
+	Explosion::SetCamera(gameCamera_->GetCamera());
 	Item::SetCamera(gameCamera_->GetCamera());
 	BreakObject::SetGameCamera(gameCamera_);
 
@@ -218,19 +221,13 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 
 	//プレイヤー
 	player_ = std::make_unique<Player>();
-	player_->Initialize(this, gameCamera_, input_, stageData.playerStartTransform);
+	player_->Initialize(this, gameCamera_, input_);
+	player_->Reset(data_.playerStartTransform);
 	gameCamera_->SetObserverTransform(player_->GetTransform());
 	player_->SetCameraTransform(gameCamera_->GetTransform());
 	player_->SetCamera(gameCamera_->GetCamera());
 	player_->SetDirectionalLight(directionalLight_);
 	player_->SetPointLight(pointLight_);
-
-	//ボス
-	boss_ = std::make_unique<Boss>();
-	boss_->Initialize(stageData.bossData.filePath, this, gameCamera_, player_.get(), stageData.bossData.startTransform);
-	boss_->SetCamera(gameCamera_->GetCamera());
-	boss_->SetDirectionalLight(directionalLight_);
-	boss_->SetPointLight(pointLight_);
 
 	bulletPool_ = std::make_unique<BulletPool>();
 	bulletPool_->Initialize();
@@ -241,6 +238,9 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	shockWavePool_ = std::make_unique<ShockWavePool>();
 	shockWavePool_->Initialize();
 
+	explosionPool_ = std::make_unique<ExplosionPool>();
+	explosionPool_->Initialize();
+
 	itemPool_ = std::make_unique<ItemPool>();
 	itemPool_->Initialize();
 
@@ -248,20 +248,12 @@ void Stage::Initialize(bool isTutorial, StageData stageData, std::shared_ptr<Inp
 	breakObjectPool_->Initialize();
 
 	//接触可能オブジェクト
-	for (auto& object : stageData.colliderObjects) {
+	for (auto& object : data_.colliderObjects) {
 		std::unique_ptr<ColliderObject> colliderObject = std::make_unique<ColliderObject>();
 		colliderObject->Initialize(ModelManager::GetInstance()->GetModel(object.directoryPath, object.fileName), directionalLight_, gameCamera_.get(), object.startTransform);
 		colliderObjects_.push_back(move(colliderObject));
 	}
 
-	//破壊可能オブジェクト
-	for (auto& object : stageData.breakObjects) {
-		std::unique_ptr<BreakObject> breakObject = std::make_unique<BreakObject>();
-		std::unique_ptr<Event_AddItem> addItem = std::make_unique<Event_AddItem>();
-		addItem->Initialize(this);
-
-		breakObjectPool_->Acquire(object.startTransform, 2, ModelManager::GetInstance()->GetModel(object.directoryPath, object.fileName), move(addItem));
-	}
 	voxelEffect_ = std::make_unique<VoxelEffect>();
 	voxelEffect_->Initialize(ModelManager::GetInstance()->GetModel("resources/Object", "Box.obj"), gameCamera_->GetCamera(), directionalLight_, pointLight_);
 
@@ -294,9 +286,10 @@ void Stage::Update() {
 	backGround_->Update();
 	hud_->Update();
 
-	gameCamera_->Update();
-
 	if (menu_->IsEnd()) {
+
+		gameCamera_->Update();
+
 		if (keyboard.keys[DIK_ESCAPE].trigger ||
 			(pad.isConnected && pad.Button[PAD_BUTTON_START].trigger)) {
 			menu_->Open();
@@ -306,47 +299,45 @@ void Stage::Update() {
 
 		voxelEffect_->Update();
 
-		if (!boss_->IsStartAnimation()) {
-			if (!debugCamera_) {
-				player_->Update();
-			}
+		if (!debugCamera_) {
+			player_->Update();
+		}
 
-			if (Option::GetInstance()->GetOptionContents().isChangeCameraButtonHold) {
-				if ((keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold) ||
-					(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+		if (Option::GetInstance()->GetOptionContents().isChangeCameraButtonHold) {
+			if ((keyboard.keys[DIK_LSHIFT].hold || keyboard.keys[DIK_RSHIFT].hold) ||
+				(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+				if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+					gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+				} else {
+					gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+				}
+			}
+			if ((keyboard.keys[DIK_LSHIFT].idle && keyboard.keys[DIK_RSHIFT].idle) &&
+				!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+				if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
+					gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+				} else {
+					gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+				}
+			}
+		} else {
+			if ((keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) ||
+				(pad.isConnected && pad.Button[PAD_BUTTON_LT].trigger)) {
+				if (isCameraChange_) {
 					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
 						gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
+						isCameraChange_ = 1 - isCameraChange_;
 					} else {
 						gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+						isCameraChange_ = 1 - isCameraChange_;
 					}
-				}
-				if ((keyboard.keys[DIK_LSHIFT].idle && keyboard.keys[DIK_RSHIFT].idle) &&
-					!(pad.isConnected && pad.Button[PAD_BUTTON_LT].hold)) {
+				} else {
 					if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
 						gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
+						isCameraChange_ = 1 - isCameraChange_;
 					} else {
 						gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
-					}
-				}
-			} else {
-				if ((keyboard.keys[DIK_LSHIFT].trigger || keyboard.keys[DIK_RSHIFT].trigger) ||
-					(pad.isConnected && pad.Button[PAD_BUTTON_LT].trigger)) {
-					if (isCameraChange_) {
-						if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
-							gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
-							isCameraChange_ = 1 - isCameraChange_;
-						} else {
-							gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
-							isCameraChange_ = 1 - isCameraChange_;
-						}
-					} else {
-						if (Option::GetInstance()->GetOptionContents().mainCameraType == GameCamera::CameraType::WideViewCamera) {
-							gameCamera_->ChangeCamera(std::make_unique<WideViewCamera>(), 0.1f);
-							isCameraChange_ = 1 - isCameraChange_;
-						} else {
-							gameCamera_->ChangeCamera(std::make_unique<LockOnCamera>(), 0.1f);
-							isCameraChange_ = 1 - isCameraChange_;
-						}
+						isCameraChange_ = 1 - isCameraChange_;
 					}
 				}
 			}
@@ -354,9 +345,16 @@ void Stage::Update() {
 
 		if (!isClear_) {
 
-			if (boss_->IsDead()) {
-				isClear_ = true;
-				ChangeScene("Clear");
+			if (boss_) {
+				if (!debugCamera_) {
+					boss_->Update();
+
+					voxelEffect_->Collision(boss_->GetColliders());
+				}
+				if (boss_->IsDead()) {
+					isClear_ = true;
+					ChangeScene("Clear");
+				}
 			}
 			if (player_->IsDead()) {
 				isClear_ = false;
@@ -376,6 +374,8 @@ void Stage::Update() {
 			
 			shockWavePool_->Update();
 
+			explosionPool_->Update();
+
 			bombPool_->Update();
 
 			breakObjectPool_->Update();
@@ -385,14 +385,6 @@ void Stage::Update() {
 			}
 
 			itemPool_->Update();
-
-			if (!isTutorial_) {
-				if (!debugCamera_) {
-					boss_->Update();
-
-					voxelEffect_->Collision(boss_->GetColliders());
-				}
-			}
 
 			Collision();
 
@@ -405,11 +397,13 @@ void Stage::Update() {
 		particle_5_->Update();
 		particle_6_->Update();
 
-		ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
-		if (ringMaterial_.color.w > 0.0f) {
-			ringMaterial_.color.w -= kFPS * 2.0f;
-			if (ringMaterial_.color.w < 0.0f) {
-				ringMaterial_.color.w = 0.0f;
+		if (boss_) {
+			ringTransform_.translate = boss_->GetTransform().translate + Vector3{ 0,0,1 } * MakeRotateYMatrix(boss_->GetTransform().rotate.y);
+			if (ringMaterial_.color.w > 0.0f) {
+				ringMaterial_.color.w -= kFPS * 2.0f;
+				if (ringMaterial_.color.w < 0.0f) {
+					ringMaterial_.color.w = 0.0f;
+				}
 			}
 		}
 
@@ -456,7 +450,23 @@ void Stage::Update() {
 
 			isTutorial_ = false;
 
-			gameCamera_->SetTargetSphere(boss_->GetTrackingSphere());
+			//ボス
+			boss_ = std::make_unique<Boss>();
+			boss_->Initialize(data_.bossData.filePath, this, gameCamera_, player_.get(), data_.bossData.startTransform);
+			boss_->SetCamera(gameCamera_->GetCamera());
+			boss_->SetDirectionalLight(directionalLight_);
+			boss_->SetPointLight(pointLight_);
+
+			player_->Reset(data_.playerStartTransform);
+
+			//破壊可能オブジェクト
+			for (auto& object : data_.breakObjects) {
+				std::unique_ptr<BreakObject> breakObject = std::make_unique<BreakObject>();
+				std::unique_ptr<Event_AddItem> addItem = std::make_unique<Event_AddItem>();
+				addItem->Initialize(this);
+
+				breakObjectPool_->Acquire(object.startTransform, 2, ModelManager::GetInstance()->GetModel(object.directoryPath, object.fileName), move(addItem));
+			}
 
 			cylinderTransform_ = boss_->GetTransform();
 			cylinderTransform_.translate.y = 0.0f;
@@ -476,7 +486,7 @@ void Stage::Draw() {
 
 	player_->Draw();
 
-	if (!isTutorial_) {
+	if (boss_) {
 		boss_->Draw();
 	}
 
@@ -501,6 +511,8 @@ void Stage::Draw() {
 	if(cylinderTime_ < kMaxCylinderTime_) {
 		cylinder_->Draw(cylinderTransform_, cylinderMaterial_);
 	}
+
+	explosionPool_->Draw();
 
 	voxelEffect_->Draw();
 
@@ -527,11 +539,12 @@ void Stage::DrawHUD() {
 void Stage::Collision() {
 	std::list<const Colliders*> colliders;
 	colliders.push_back(player_.get()->GetColliders());
-	if (!isTutorial_) {
+	if (boss_) {
 		colliders.push_back(boss_.get()->GetColliders());
 	}
 	bulletPool_->OutputActiveColliders(colliders);
 	shockWavePool_->OutputActiveColliders(colliders);
+	explosionPool_->OutputActiveColliders(colliders);
 	breakObjectPool_->OutputActiveColliders(colliders);
 	itemPool_->OutputActiveColliders(colliders);
 
@@ -688,9 +701,9 @@ Vector3 Stage::MoveWithCollision(SphereCollider& collider, Vector3 velocity) {
 	return velocity;
 }
 
-void Stage::AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event){
+void Stage::AddBullet(SRT transform, float speed, int32_t HP, float lifeTime, CollisionID id, Bullet::BulletMove bulletMove, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event){
 
-	bulletPool_->Acquire(transform, speed, HP, id, Bullet::BulletMove::NormalBullet, model, move(event));
+	bulletPool_->Acquire(transform, speed, HP, lifeTime, id, bulletMove, model, move(event));
 
 	Matrix4x4 rotateMatrix = MakeRotateYMatrix(transform.rotate.y);
 	pointLightElement_.position = transform.translate + rotateMatrix * Vector3(0.0f, 0.0f, 1.0f);
@@ -710,16 +723,12 @@ void Stage::AddBullet(SRT transform, float speed, int32_t HP, CollisionID id, Bu
 	AudioHolder::GetInstance()->GetAudio(AudioIndex::Shot_SE).lock()->SoundPlayWave();
 }
 
-void Stage::AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model) {
-	std::unique_ptr<Event_Explosion> exprotion = std::make_unique<Event_Explosion>();
-	exprotion->Initialize(this, range, maxLifeTime, id, 1);
-	bombPool_->Acquire(transform,range,maxLifeTime,id,model,move(exprotion));
+void Stage::AddBomb(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model, std::unique_ptr<BaseEvent> event) {
+	bombPool_->Acquire(transform,range,maxLifeTime,id,model,move(event));
 }
 
 void Stage::AddShockWave(SRT transform, float range, float maxLifeTime, CollisionID id, std::string textureFilePath) {
-
 	shockWavePool_->Acquire(transform, range, maxLifeTime, id, TextureManager::GetInstance()->GetSrvIndex(textureFilePath));
-
 }
 
 void Stage::AddItem(SRT transform) {
@@ -734,8 +743,8 @@ void Stage::AddVoxelEffect(SRT transform, Vector3 velocity) {
 	voxelEffect_->AddNewEffect(transform,velocity);
 }
 
-void Stage::Explosion(Vector3 position, float range, float maxLifeTime, CollisionID id, float damage) {
-
+void Stage::AddExplosion(SRT transform, float range, float maxLifeTime, CollisionID id, std::weak_ptr<Model> model) {
+	explosionPool_->Acquire(transform, range, maxLifeTime, id, model);
 }
 
 void Stage::BoxBreakEffect(Vector3 position) {

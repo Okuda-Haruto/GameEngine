@@ -1,7 +1,10 @@
 #include "BossStep.h"
 #include "../Boss.h"
+#include "Entity/Bullet/Bullet.h"
 #include "Operation/Operation.h"
 #include "GameEngine.h"
+
+constexpr float kFPS = 1.0f / 60.0f;
 
 void Step_WaitTime::Activate(BossAction* action) {
 	action->SetWaitTime(time_);
@@ -70,42 +73,105 @@ void Step_LockOnRelease::Activate(BossAction* action) {
 }
 
 void Step_ShotBulletToFront::Activate(BossAction* action) {
+	bulletType_ = int32_t(Bullet::BulletMove::NormalBullet);
+
 	Vector3 bulletSpread{};
 	if (spread_ > 0.0f) {
-		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f, std::numbers::pi_v<float> *2));
+		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f, std::numbers::pi_v<float> * 2));
 	}
+
 	action->GetBoss()->ShotBullet(
 		action->GetBoss()->GetTransform().translate,
-		action->GetBoss()->GetTransform().rotate + bulletSpread,
-		speed_
-	);
+		action->GetBoss()->GetTransform().rotate + bulletSpread, 
+		speed_,
+		lifeTime_,
+		Bullet::BulletMove(bulletType_));
 };
 
 void Step_ShotBulletToTarget::Activate(BossAction* action) {
+	bulletType_ = int32_t(Bullet::BulletMove::NormalBullet);
+
 	Vector3 bulletSpread{};
 	if (spread_ > 0.0f) {
-		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f, std::numbers::pi_v<float> *2));
+		bulletSpread = Vector3{ 0,GameEngine::RandomFloat(0.0f,spread_),0 } * MakeRotateZMatrix(GameEngine::RandomFloat(0.0f, std::numbers::pi_v<float> * 2));
 	}
-	Vector3 dir = action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate;
-	dir = Normalize(dir);
+
+	Vector3 diff = Normalize(action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate);
 
 	Vector3 rotate{};
-	rotate.x = atan2(-dir.y, sqrt(dir.x * dir.x + dir.z * dir.z)); // Pitch
-	rotate.y = atan2(dir.x, dir.z);                                // Yaw
-	rotate.z = 0.0f;                                               // Roll
+	rotate.y = std::atan2(diff.x, diff.z);
+	float length = Length(Vector3{ diff.x, 0.0f, diff.z });
+	rotate.x = std::atan2(-diff.y, length);
 
 	action->GetBoss()->ShotBullet(
 		action->GetBoss()->GetTransform().translate,
 		rotate + bulletSpread,
-		speed_
-	);
+		speed_,
+		lifeTime_,
+		Bullet::BulletMove(bulletType_));
 };
+
+void Step_ThrowBombToTarget::Activate(BossAction* action) {
+	bulletType_ = int32_t(Bullet::BulletMove::FallingBullet);
+
+	float frame = lifeTime_ / kFPS;
+
+	Vector3 diff = action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate;
+	Vector3 bulletSpeed{};
+	bulletSpeed.x = diff.x / frame;
+	bulletSpeed.z = diff.z / frame;
+	bulletSpeed.y = 0.5f * 0.05f * frame;
+
+	float speed = Length(bulletSpeed);
+
+	Vector3 rotate{};
+	rotate.y = std::atan2(bulletSpeed.x, bulletSpeed.z);
+	float length = Length(Vector3{ bulletSpeed.x, 0.0f, bulletSpeed.z });
+	rotate.x = std::atan2(-bulletSpeed.y, length);
+
+	action->GetBoss()->ShotBomb(
+		action->GetBoss()->GetTransform().translate,
+		rotate,
+		speed,
+		lifeTime_,
+		10.0f,
+		1.0f,
+		0.5f,
+		Bullet::BulletMove(bulletType_));
+}
+
+
+void Step_ThrowBoxToTarget::Activate(BossAction* action) {
+	bulletType_ = int32_t(Bullet::BulletMove::FallingBullet);
+
+	float frame = lifeTime_ / kFPS;
+
+	Vector3 diff = action->GetBoss()->GetPlayerTransform()->translate - action->GetBoss()->GetTransform().translate;
+	Vector3 bulletSpeed{};
+	bulletSpeed.x = diff.x / frame;
+	bulletSpeed.z = diff.z / frame;
+	bulletSpeed.y = 0.5f * 0.05f * frame;
+
+	float speed = Length(bulletSpeed);
+
+	Vector3 rotate{};
+	rotate.y = std::atan2(bulletSpeed.x, bulletSpeed.z);
+	float length = Length(Vector3{ bulletSpeed.x, 0.0f, bulletSpeed.z });
+	rotate.x = std::atan2(-bulletSpeed.y, length);
+
+	action->GetBoss()->ShotBox(
+		action->GetBoss()->GetTransform().translate,
+		rotate,
+		speed,
+		lifeTime_,
+		2.0f,
+		Bullet::BulletMove(bulletType_));
+}
 
 void Step_ShockWave::Activate(BossAction* action) {
 	Vector3 bulletSpread{};
 	action->GetBoss()->ShotShockWave(
 		action->GetBoss()->GetTransform().translate,
 		length_,
-		maxLifeTime_
-	);
+		maxLifeTime_);
 };
