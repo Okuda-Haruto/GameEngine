@@ -60,8 +60,6 @@ bool IsCollision(const OBB& obb, const Line& line);
 bool IsCollision(const OBB& obb, const Ray& ray);
 //OBBと線分の衝突
 bool IsCollision(const OBB& obb, const Segment& segment);
-//OBBとOBBの衝突
-bool IsCollision(const OBB& obb1, const OBB& obb2);
 //カプセルと球の衝突
 bool IsCollision(const Capsule& capsule, const Sphere& sphere);
 //カプセルとAABBの衝突
@@ -71,6 +69,3 @@ bool IsCollision(const Capsule& capsule, const OBB& obb);
 
 //objモデルと線分の衝突
 bool IsCollision(const ModelData& model, const Segment& segment);
-
-//移動カプセルと球の衝突
-//std::optional<float> MoveCollision(const Capsule& capsule, const Vector3 & velocity, const Sphere& sphere);

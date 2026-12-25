@@ -190,7 +190,7 @@ void LockOnCamera::Update() {
 void LockOnCamera::TargetAngleUpdate() {
 	
 	//ロックオン対象へのベクトル
-	Vector3 diff = targetSphere_.lock()->center - gameCamera_->GetObserverTransform()->translate;
+	Vector3 diff = targetSphere_.lock()->center - transform_.translate;
 	
 	//必ずいずれかの向きを向くように
 	if (Length(diff) <= 0.0f) {

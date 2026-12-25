@@ -20,7 +20,7 @@ private:
 	const Vector3 kBaseHatTranslate = { -7.5f,4.0f,10.0f };
 
 	//操作説明
-	std::array<std::unique_ptr<Sprite>, 4> sprite_;
+	std::array<std::unique_ptr<Sprite>, 5> sprite_;
 
 	//チュートリアル
 	std::unique_ptr<Sprite> tutorialSprite_;

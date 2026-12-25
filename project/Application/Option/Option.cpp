@@ -33,9 +33,9 @@ void Option::Load(std::string filePath) {
 
 void Option::Default() {
 	contents_ = {};
-	contents_.lockOnCameraBaseOffsetZ = 10.0f;
-	contents_.lockOnCameraBaseOffsetY = 2.5f;
-	contents_.lockOnCameraSideOffset = 3.0f;
+	contents_.lockOnCameraBaseOffsetZ = 18.0f;
+	contents_.lockOnCameraBaseOffsetY = 2.0f;
+	contents_.lockOnCameraSideOffset = 4.0f;
 	contents_.isChangeCameraButtonHold = true;
-	contents_.mainCameraType = GameCamera::CameraType::WideViewCamera;
+	contents_.mainCameraType = GameCamera::CameraType::LockOnCamera;
 }

@@ -817,7 +817,6 @@ void GameEngine::DrawInstancingObject_3D_(InstancingObject* objects, std::shared
 	//パーツの数。共通なので無駄に参照しないように
 	std::vector<Parts> parts = objects->GetParts();
 
-	uint32_t numInstance = 0;
 	std::vector<Offset> offsets = objects->GetOffsets();
 
 	// パーツごとにインスタンシング描画
@@ -826,19 +825,20 @@ void GameEngine::DrawInstancingObject_3D_(InstancingObject* objects, std::shared
 		//上限に達していたら描画しない
 		if (instancingObjectIndex_ >= kMaxInstanceIndex)return;
 
-		// インスタンスバッファをMap
 		InstancingTransformationMatrix* mappedBase = nullptr;
 
 		instancingObjectResource_[instancingObjectIndex_]->Map(0, nullptr, reinterpret_cast<void**>(&mappedBase));
 
-		assert(mappedBase != nullptr);
-
-		// 各インスタンスのポインタを設定
+		// mappedBase が nullptr でないかチェック
+		if (mappedBase == nullptr) {
+			assert(0);
+		}
+		// 各要素ポインタを mappedBase に初期化
 		for (uint32_t j = 0; j < kMaxNumInstance; ++j) {
 			instancingObjectData_[instancingObjectIndex_][j] = mappedBase + j;
 		}
 
-		numInstance = 0;
+		uint32_t numInstance = 0;
 
 		// オブジェクトごとにインスタンスデータを作成
 		for (const auto& name : names) {

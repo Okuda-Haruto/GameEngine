@@ -7,15 +7,6 @@
 #include <cmath>
 #include <algorithm>
 
-//正射影ベクトル
-Vector3 Project(const Vector3& v1, const Vector3& v2) {
-	float t;
-	Vector3 vector;
-	t = Dot(v1,v2) / powf(Length(v2),2);
-	vector = t * v2;
-	return vector;
-}
-
 //最近接点
 Vector3 ClosestPoint(const Vector3& point, const Line& line) {
 	float t = Dot(point - line.origin, line.diff)
@@ -80,65 +71,6 @@ Vector3 ClosestPoint(const Vector3& point, const OBB& obb) {
 
 	return closestPoint;
 }
-
-float DistanceSegmentSegment(const Segment& s1, const Segment& s2)
-{
-	const float EPS = 1e-6f;
-
-	Vector3 r = s1.origin - s2.origin;
-
-	float a = Dot(s1.diff, s1.diff);
-	float e = Dot(s2.diff, s2.diff);
-	float f = Dot(s2.diff, r);
-
-	float s, t;
-
-	if (a <= EPS && e <= EPS)
-		return Length(s1.origin - s2.origin);
-
-	if (a <= EPS)
-	{
-		s = 0.0f;
-		t = std::clamp(f / e, 0.0f, 1.0f);
-	} else
-	{
-		float c = Dot(s1.diff, r);
-
-		if (e <= EPS)
-		{
-			t = 0.0f;
-			s = std::clamp(-c / a, 0.0f, 1.0f);
-		} else
-		{
-			float b = Dot(s1.diff, s2.diff);
-			float denom = a * e - b * b;
-
-			if (denom != 0.0f)
-				s = std::clamp((b * f - c * e) / denom, 0.0f, 1.0f);
-			else
-				s = 0.0f;
-
-			t = (b * s + f) / e;
-
-			if (t < 0.0f)
-			{
-				t = 0.0f;
-				s = std::clamp(-c / a, 0.0f, 1.0f);
-			} else if (t > 1.0f)
-			{
-				t = 1.0f;
-				s = std::clamp((b - c) / a, 0.0f, 1.0f);
-			}
-		}
-	}
-
-	Vector3 c1 = s1.origin + s1.diff * s;
-	Vector3 c2 = s2.origin + s2.diff * t;
-
-	return Length(c1 - c2);
-}
-
-
 
 //球と球の衝突
 bool IsCollision(const Sphere& s1, const Sphere& s2) {
@@ -586,154 +518,6 @@ bool IsCollision(const OBB& obb, const Segment& segment) {
 	return IsCollision(localAABB, localSegment);
 }
 
-//OBBとOBBの衝突
-bool IsCollision(const OBB& obb1, const OBB& obb2) {
-
-	constexpr float EPSILON = 1e-6f;
-
-	// OBBの軸
-	Vector3 A[3] = {
-		Normalize(obb1.orientations[0]),
-		Normalize(obb1.orientations[1]),
-		Normalize(obb1.orientations[2])
-	};
-	Vector3 B[3] = {
-		Normalize(obb2.orientations[0]),
-		Normalize(obb2.orientations[1]),
-		Normalize(obb2.orientations[2])
-	};
-
-	// 回転行列
-	Matrix3x3 R;
-	Matrix3x3 AbsR;
-
-	//各軸の向きの近さ
-	for (int i = 0; i < 3; i++) {
-		for (int j = 0; j < 3; j++) {
-			R.m[i][j] = Dot(A[i], B[j]);
-			AbsR.m[i][j] = std::abs(R.m[i][j]) + EPSILON;
-		}
-	}
-
-	//OBB1からOBB2へのベクトル
-	Vector3 tWorld = obb1.center - obb2.center;
-
-	//OBB1の角度基準でOBB1からOBB2への距離
-	Vector3 t{
-		Dot(tWorld, A[0]),
-		Dot(tWorld, A[1]),
-		Dot(tWorld, A[2])
-	};
-
-	float ra, rb;
-
-	//-----------------------------
-	// Aの軸 (A0,A1,A2)
-	//-----------------------------
-	for (int i = 0; i < 3; i++) {
-
-		ra = (&obb1.size.x)[i];
-
-		rb =
-			obb2.size.x * AbsR.m[i][0] +
-			obb2.size.y * AbsR.m[i][1] +
-			obb2.size.z * AbsR.m[i][2];
-
-		if (std::abs((&t.x)[i]) > ra + rb) {
-			return false;
-		}
-	}
-
-	//-----------------------------
-	// Bの軸 (B0,B1,B2)
-	//-----------------------------
-	for (int j = 0; j < 3; j++) {
-
-		ra =
-			obb1.size.x * AbsR.m[0][j] +
-			obb1.size.y * AbsR.m[1][j] +
-			obb1.size.z * AbsR.m[2][j];
-
-		rb = (&obb2.size.x)[j];
-
-		float dist =
-			std::abs(
-				t.x * R.m[0][j] +
-				t.y * R.m[1][j] +
-				t.z * R.m[2][j]
-			);
-
-		if (dist > ra + rb) {
-			return false;
-		}
-	}
-
-	//-----------------------------
-	// A0 × B0
-	//-----------------------------
-	ra = obb1.size.y * AbsR.m[2][0] + obb1.size.z * AbsR.m[1][0];
-	rb = obb2.size.y * AbsR.m[0][2] + obb2.size.z * AbsR.m[0][1];
-	if (std::abs(t.z * R.m[1][0] - t.y * R.m[2][0]) > ra + rb) return false;
-
-	//-----------------------------
-	// A0 × B1
-	//-----------------------------
-	ra = obb1.size.y * AbsR.m[2][1] + obb1.size.z * AbsR.m[1][1];
-	rb = obb2.size.x * AbsR.m[0][2] + obb2.size.z * AbsR.m[0][0];
-	if (std::abs(t.z * R.m[1][1] - t.y * R.m[2][1]) > ra + rb) return false;
-
-	//-----------------------------
-	// A0 × B2
-	//-----------------------------
-	ra = obb1.size.y * AbsR.m[2][2] + obb1.size.z * AbsR.m[1][2];
-	rb = obb2.size.x * AbsR.m[0][1] + obb2.size.y * AbsR.m[0][0];
-	if (std::abs(t.z * R.m[1][2] - t.y * R.m[2][2]) > ra + rb) return false;
-
-	//-----------------------------
-	// A1 × B0
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[2][0] + obb1.size.z * AbsR.m[0][0];
-	rb = obb2.size.y * AbsR.m[1][2] + obb2.size.z * AbsR.m[1][1];
-	if (std::abs(t.x * R.m[2][0] - t.z * R.m[0][0]) > ra + rb) return false;
-
-	//-----------------------------
-	// A1 × B1
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[2][1] + obb1.size.z * AbsR.m[0][1];
-	rb = obb2.size.x * AbsR.m[1][2] + obb2.size.z * AbsR.m[1][0];
-	if (std::abs(t.x * R.m[2][1] - t.z * R.m[0][1]) > ra + rb) return false;
-
-	//-----------------------------
-	// A1 × B2
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[2][2] + obb1.size.z * AbsR.m[0][2];
-	rb = obb2.size.x * AbsR.m[1][1] + obb2.size.y * AbsR.m[1][0];
-	if (std::abs(t.x * R.m[2][2] - t.z * R.m[0][2]) > ra + rb) return false;
-
-	//-----------------------------
-	// A2 × B0
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[1][0] + obb1.size.y * AbsR.m[0][0];
-	rb = obb2.size.y * AbsR.m[2][2] + obb2.size.z * AbsR.m[2][1];
-	if (std::abs(t.y * R.m[0][0] - t.x * R.m[1][0]) > ra + rb) return false;
-
-	//-----------------------------
-	// A2 × B1
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[1][1] + obb1.size.y * AbsR.m[0][1];
-	rb = obb2.size.x * AbsR.m[2][2] + obb2.size.z * AbsR.m[2][0];
-	if (std::abs(t.y * R.m[0][1] - t.x * R.m[1][1]) > ra + rb) return false;
-
-	//-----------------------------
-	// A2 × B2
-	//-----------------------------
-	ra = obb1.size.x * AbsR.m[1][2] + obb1.size.y * AbsR.m[0][2];
-	rb = obb2.size.x * AbsR.m[2][1] + obb2.size.y * AbsR.m[2][0];
-	if (std::abs(t.y * R.m[0][2] - t.x * R.m[1][2]) > ra + rb) return false;
-
-	return true;
-}
-
 //カプセルと球の衝突
 bool IsCollision(const Capsule& capsule, const Sphere& sphere) {
 	Vector3 closestPoint = ClosestPoint(sphere.center, capsule.axis);
@@ -842,10 +626,10 @@ bool IsCollision(const Capsule& capsule, const OBB& obb) {
 //objモデルと線分の衝突
 bool IsCollision(const ModelData& model, const Segment& segment) {
 
-	// ポリゴンの数
+	//ポリゴンの数
 	uint32_t modelSize = uint32_t(model.vertices.size()) / 3;
 
-	// ポリゴンの数だけ判定を行う
+	//ポリゴンの数だけ判定を行う
 	for (uint32_t i = 0; i < modelSize;i++) {
 
 		//頂点を3角形に変換
@@ -864,11 +648,3 @@ bool IsCollision(const ModelData& model, const Segment& segment) {
 
 	return false;
 }
-
-//移動カプセルと球の衝突
-/*std::optional<float> MoveCollision(const Capsule& capsule, const Vector3& velocity, const Sphere& sphere) {
-	Segment moveSegment = {
-		sphere.center,
-		-velocity
-	};
-}*/

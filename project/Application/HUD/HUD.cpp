@@ -53,6 +53,11 @@ void HUD::Initialize(bool isTutorial, std::shared_ptr<Input> input, std::shared_
 	sprite_[3]->Initialize("resources/Sprite/Reload_UI.png");
 	sprite_[3]->SetPosition(Vector2{ 1280 - 70,720 - 70 });
 	sprite_[3]->SetSize(Vector2{ 64,64 });
+	sprite_[4] = std::make_unique<Sprite>();
+	sprite_[4]->Initialize("resources/DebugResources/white2x2.png");
+	sprite_[4]->SetAnchorPoint({ 0.5f,0.5f });
+	sprite_[4]->SetPosition(Vector2{ 1280 / 2,720 / 2 });
+	sprite_[4]->SetColor(Vector4{ 0.0f,0.0f,0.0f,1.0f });
 
 	isTutorial_ = isTutorial;
 	tutorialNum_ = 0;
@@ -75,8 +80,8 @@ void HUD::Update() {
 		}
 	}
 
-	for (int i = 0; i <= 3; i++) {
-		sprite_[i]->Update();
+	for (auto& sprite : sprite_) {
+		sprite->Update();
 	}
 	tutorialSprite_->Update();
 
@@ -135,17 +140,6 @@ void HUD::Update() {
 		}
 		tutorialSprite_->SetTextureLeftTop({ 0.0f,64.0f * tutorialNum_ });
 	}
-
-#ifdef USE_IMGUI
-
-	ImGui::Begin("シリンダー");
-	ImGui::DragFloat3("scale", &cylinderTransform_.scale.x, 0.1f);
-	static Vector3 cylinderRotate = cylinderTransform_.rotate * std::numbers::pi_v<float>;
-	ImGui::DragFloat3("rotate", &cylinderRotate.x, 1.0f, -180.0f, 180.0f);
-	ImGui::DragFloat3("translate", &cylinderTransform_.translate.x, 0.1f);
-	ImGui::End();
-
-#endif 
 }
 
 void HUD::Draw() {
