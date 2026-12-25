@@ -533,30 +533,6 @@ Quaternion Squad(const Quaternion& q0, const Quaternion& q1,
 	return Slerp(slerp1, slerp2, 2.0f * t * (1.0f - t));
 }
 
-Quaternion LookAt(const Vector3& v0, const Vector3& v1) {
-	// 方向ベクトル
-	Vector3 forward = Normalize(v1 - v0);
-
-	// 基準軸（例では前方向 Z）
-	Vector3 from = { 0.0f, 0.0f, 1.0f };
-
-	// 内積・外積で軸と角度情報を得る
-	float dot = Dot(from, forward);
-	Vector3 axis = Cross(from, forward);
-
-	// 方向が同一・反対の場合への対処
-	if (dot < -0.999999f) {
-		// 反対方向 → 180° 回転
-		axis = { 0.0f, 1.0f, 0.0f };
-		return { axis.x, axis.y, axis.z, 0.0f };
-	}
-
-	Quaternion quaternion;
-	quaternion = { axis.x,axis.y,axis.z,(1.0f + dot) };
-	quaternion = Normalize(quaternion);
-	return quaternion;
-}
-
 Quaternion operator+(const Quaternion& q1, const Quaternion& q2) { return Add(q1, q2); }
 Quaternion operator-(const Quaternion& q1, const Quaternion& q2) { return Subtract(q1, q2); }
 Quaternion operator*(float s, const Quaternion& q) { return Multiply(s, q); }
