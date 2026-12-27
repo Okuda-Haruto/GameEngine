@@ -260,7 +260,7 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 
 	//モデルの生成
 	object_ = std::make_unique<Object>();
-	object_->Initialize(ModelManager::GetInstance()->GetModel("resources/Character/Boss","Boss.obj"));
+	object_->Initialize(ModelHolder::GetInstance()->GetModel(ModelIndex::Boss));
 	object_->SetAnimationInterpolation(AnimationInterpolation::Cubic_Spline);
 	transform_ = startTransform;
 	object_->SetTransform(transform_);
@@ -496,6 +496,30 @@ void Boss::Initialize(std::string filePath, Stage* stage, std::shared_ptr<GameCa
 
 	BaseEntity::Initialize();
 	BaseEntity::Reset(trackingSphere_->radius, CollisionID_Enemy_Body);
+
+	Sphere localSphere{};
+	localSphere.radius = 0.25f;
+	Bone bone = object_->GetBone("L_Hand");
+
+	colliders_->AddSphereCollider(localSphere, CollisionID_Enemy_Body, CollisionID_Enemy_Body, bone.finalMatrix);
+
+	localSphere = {};
+	localSphere.radius = 0.25f;
+	bone = object_->GetBone("R_Hand");
+
+	colliders_->AddSphereCollider(localSphere, CollisionID_Enemy_Body, CollisionID_Enemy_Body, bone.finalMatrix);
+
+	localSphere = {};
+	localSphere.radius = 0.25f;
+	bone = object_->GetBone("L_Leg");
+
+	colliders_->AddSphereCollider(localSphere, CollisionID_Enemy_Body, CollisionID_Enemy_Body, bone.finalMatrix);
+
+	localSphere = {};
+	localSphere.radius = 0.25f;
+	bone = object_->GetBone("R_Leg");
+
+	colliders_->AddSphereCollider(localSphere, CollisionID_Enemy_Body, CollisionID_Enemy_Body, bone.finalMatrix);
 }
 
 void Boss::Update() {

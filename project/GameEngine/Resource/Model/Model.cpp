@@ -61,8 +61,6 @@ void Model::Initialize(const std::string& directoryPath, const std::string& file
 
 	//ワールド座標
 	for (Bone& bone : modelData_.bones) {
-		bone.offsetMatrix = bone.offsetMatrix;	//bone.node.lock()->localMatrix = 前ノードとの差分
-
 		bone.localMatrix = bone.node.lock()->localMatrix;
 	}
 	for (Bone& bone : modelData_.bones) {
@@ -80,16 +78,6 @@ void Model::BoneAnimation(Skeleton& skeleton, float time, std::string animationN
 	//読み込み済みアニメーションを検索
 	if (modelData_.animations.contains(animationName)) {
 		ApplyAnimation(skeleton, modelData_.animations[animationName], interpolation, time);
-
-		for (Joint& joint : skeleton.joints) {
-			joint.localMatrix = MakeQuaternionMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.translate);
-			if (joint.parent) {	//親がいれば親の行列を掛ける
-				joint.skeletonSpaceMatrix = joint.localMatrix * skeleton.joints[*joint.parent].skeletonSpaceMatrix;
-			}
-			else {
-				joint.skeletonSpaceMatrix = joint.localMatrix;
-			}
-		}
 
 		return;
 	}

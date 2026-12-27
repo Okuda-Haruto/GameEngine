@@ -22,6 +22,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
 
 	TextureManager::GetInstance()->LoadTexture("resources/DebugResources/noise0.png");
 
+	ModelManager::GetInstance()->LoadModel("resources/DebugResources/Human", "Template.gltf");
+
 	//std::unique_ptr<SampleScene> gameManager = std::make_unique<SampleScene>();
 	std::unique_ptr<GameManager> gameManager = std::make_unique<GameManager>();
 

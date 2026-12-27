@@ -69,11 +69,25 @@ void Object::Update() {
 		}
 		model_.lock()->BoneAnimation(skeleton_, animationTime_, animationName_, interpolation_);
 
-		for (int i = 0; i < bones_.size(); i++) {
-			if (i > 128)break;
-			*bones_[i].finalMatrix = bones_[i].offsetMatrix * skeleton_.joints[skeleton_.jointMap[bones_[i].name]].skeletonSpaceMatrix;
-		}
+	}
 
+	for (Joint& joint : skeleton_.joints) {
+		joint.transform = {
+			{ 1,1,1 },
+			IdentityQuaternion(),
+			{ 0,0,0 },
+		};
+		joint.localMatrix = MakeQuaternionMatrix(joint.transform.scale, joint.transform.rotate, joint.transform.translate);
+		if (joint.parent) {	//親がいれば親の行列を掛ける
+			joint.skeletonSpaceMatrix = joint.localMatrix * skeleton_.joints[*joint.parent].skeletonSpaceMatrix;
+		} else {
+			joint.skeletonSpaceMatrix = joint.localMatrix;
+		}
+	}
+
+	for (int i = 0; i < bones_.size(); i++) {
+		if (i > 128)break;
+		*bones_[i].finalMatrix = bones_[i].offsetMatrix * skeleton_.joints[skeleton_.jointMap[bones_[i].name]].skeletonSpaceMatrix;
 	}
 }
 
@@ -109,4 +123,16 @@ void Object::SetShininess(float shininess) {
 	for (int i = 0; i < parts_.size(); i++) {
 		parts_[i].material->shininess = shininess;
 	}
+}
+
+const Bone& Object::GetBone(std::string name) {
+	for (const auto& bone : bones_) {
+		if (bone.name == name) {
+			return bone;
+		}
+	}
+
+	assert(0);
+
+	return bones_[0];
 }

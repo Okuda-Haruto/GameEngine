@@ -59,7 +59,7 @@ ModelData LoadGLTFFile(const std::string& directoryPath, const std::string& file
 
 			//Indexの解析
 			for (uint32_t element = 0; element < face.mNumIndices; ++element) {
-				uint32_t index = face.mIndices[element];
+				uint32_t index = face.mIndices[element] + offset.vertexStart;
 				modelData.indexes.push_back(index);
 			}
 		}
@@ -74,8 +74,8 @@ ModelData LoadGLTFFile(const std::string& directoryPath, const std::string& file
 			for (uint32_t weightIndex = 0; weightIndex < boneData->mNumWeights; ++weightIndex) {
 				aiVertexWeight weight = boneData->mWeights[weightIndex];
 				SetVertexWeight(
-					modelData.vertices[weight.mVertexId].boneID,
-					modelData.vertices[weight.mVertexId].boneWeight,
+					modelData.vertices[weight.mVertexId + offset.vertexStart].boneID,
+					modelData.vertices[weight.mVertexId + offset.vertexStart].boneWeight,
 					boneIndex,
 					weight.mWeight);
 			}

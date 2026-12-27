@@ -17,6 +17,7 @@ struct ModelData {
 	std::vector<UINT> textureIndex;
 	std::unordered_map<std::string, AnimationData> animations;
 	std::vector<Bone> bones;
+	std::unordered_map<std::string, int32_t> boneIDs;
 	MaterialData material;
 	std::shared_ptr<Node> rootNode;
 	std::unordered_map<std::string, std::shared_ptr<Node>> nodeMap;

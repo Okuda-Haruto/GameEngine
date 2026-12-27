@@ -59,7 +59,7 @@ void PrimitiveManager::Initialize(DirectXCommon* dxCommon, SRVManager* srvManage
 	primitiveResource_[SHAPE_Point].offset.indexCount = 6;
 
 	//点は頂点数とインデックス数が同じ
-	for (UINT i = 0; i < primitiveResource_[SHAPE_Point].offset.vertexCount; i++) {
+	for (uint32_t i = 0; i < primitiveResource_[SHAPE_Point].offset.vertexCount; i++) {
 		indexData_[primitiveResource_[SHAPE_Point].offset.indexStart + i] = primitiveResource_[SHAPE_Point].offset.vertexStart + i;
 	}
 
@@ -80,7 +80,7 @@ void PrimitiveManager::Initialize(DirectXCommon* dxCommon, SRVManager* srvManage
 	primitiveResource_[SHAPE_Line].offset.indexCount = 2;
 
 	//直線は頂点数とインデックス数が同じ
-	for (UINT i = 0; i < primitiveResource_[SHAPE_Line].offset.vertexCount; i++) {
+	for (uint32_t i = 0; i < primitiveResource_[SHAPE_Line].offset.vertexCount; i++) {
 		indexData_[primitiveResource_[SHAPE_Line].offset.indexStart + i] = primitiveResource_[SHAPE_Line].offset.vertexStart + i;
 	}
 

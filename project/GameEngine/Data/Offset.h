@@ -1,9 +1,9 @@
 #pragma once
-#include <windows.h>
+#include <cstdint>
 
 struct Offset {
-	UINT vertexStart;
-	UINT vertexCount;
-	UINT indexStart;
-	UINT indexCount;
+	uint32_t vertexStart;
+	uint32_t vertexCount;
+	uint32_t indexStart;
+	uint32_t indexCount;
 };

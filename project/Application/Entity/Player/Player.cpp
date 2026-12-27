@@ -403,6 +403,8 @@ void Player::Update() {
 		transform.translate.y = 0.0f;
 		moveParticle_->Emit(transform);
 	}
+
+	object_->Update();
 }
 
 void Player::Draw() {

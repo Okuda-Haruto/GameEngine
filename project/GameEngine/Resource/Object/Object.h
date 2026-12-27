@@ -128,4 +128,8 @@ public:
 
 	//ボーン
 	std::vector<Bone> GetBones() { return bones_; }
+
+	const Bone& GetBone(std::string name);
+
+	void SetBone(Bone bone, int32_t index) { if (index >= bones_.size())return; bones_[index] = bone; }
 };

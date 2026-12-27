@@ -51,7 +51,14 @@ public:
 	//オフセット
 	std::vector<Offset> GetOffsets() { return modelData_.offset; }
 	//テクスチャ番号
-	UINT GetTextureIndex(UINT offsetNum) { if (modelData_.textureIndex.empty()) return TextureManager::GetInstance()->GetWhite2x2(); return modelData_.textureIndex[offsetNum]; }
+	UINT GetTextureIndex(UINT offsetNum) {
+		if (modelData_.textureIndex.empty()) {
+			return TextureManager::GetInstance()->GetWhite2x2();
+		} else if (offsetNum >= modelData_.textureIndex.size()) {
+			return modelData_.textureIndex[modelData_.textureIndex.size() - 1];
+		}
+		return modelData_.textureIndex[offsetNum];
+	}
 	//ボーン
 	std::vector<Bone> GetBones() { return modelData_.bones; }
 
